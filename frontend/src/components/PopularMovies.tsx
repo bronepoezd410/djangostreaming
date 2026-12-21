@@ -1,22 +1,21 @@
 import { API_ORIGIN } from "../config";
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
-import axios from 'axios';
+import { FilmCard, loadFilms } from "../services/catalog";
 import MovieCard from './MovieCard';
 
 const PopularMovies = () => {
-  const [movies, setMovies] = useState<any[]>([]);
+  const [movies, setMovies] = useState<FilmCard[]>([]);
   const movieContainerRef = useRef<HTMLDivElement | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    axios.get(`${API_ORIGIN}/api/films/`)
-      .then(response => {
-        setMovies(response.data);
-      })
-      .catch(error => {
-        console.error('Ошибка при получении фильмов:', error);
-      });
+    let active = true;
+    loadFilms().then(({ results }) => {
+      if (active) setMovies(results.slice(0, 10));
+    }).catch(() => {
+      if (active) setMovies([]);
+    });
 
     // Автоматическая прокрутка фильмов
     const startScrolling = () => {
@@ -29,35 +28,14 @@ const PopularMovies = () => {
     intervalRef.current = setInterval(startScrolling, 20); // Скорость прокрутки (меньше - быстрее)
 
     return () => {
+      active = false;
       if (intervalRef.current) {
         clearInterval(intervalRef.current); // Очищаем интервал при размонтировании компонента
       }
     };
   }, []);
 
-  const handleImageError = (movieTitle: string) => {
-    console.error(`Ошибка загрузки изображения для фильма ${movieTitle}`);
-  };
-
-  // Функция для прокрутки влево
-  const scrollLeft = () => {
-    if (movieContainerRef.current) {
-      movieContainerRef.current.scrollBy({
-        left: -300, // Прокручиваем на 300px влево
-        behavior: 'smooth', // Плавная прокрутка
-      });
-    }
-  };
-
-  // Функция для прокрутки вправо
-  const scrollRight = () => {
-    if (movieContainerRef.current) {
-      movieContainerRef.current.scrollBy({
-        left: 300, // Прокручиваем на 300px вправо
-        behavior: 'smooth', // Плавная прокрутка
-      });
-    }
-  };
+  if (!movies.length) return null;
 
   return (
     <section className="bg-gray-100 py-16 w-full overflow-hidden px-4">

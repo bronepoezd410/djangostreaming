@@ -28,7 +28,7 @@ class Film(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField()
     release_date = models.DateField()
-    duration = models.IntegerField()
+    duration = models.IntegerField(db_index=True)
     image = models.ImageField(upload_to='films/', blank=True, null=True)
     video = models.FileField(upload_to='films/videos/', blank=True, null=True)
     video_path_encrypted = EncryptedTextField(blank=True, null=True)
@@ -38,7 +38,7 @@ class Film(models.Model):
         return self.title
 
     def average_rating(self):
-        return self.film_ratings.aggregate(Avg('rating'))['rating__avg'] or 0.0
+        return self.rating_set.aggregate(Avg('rating'))['rating__avg'] or 0.0
 
     def save(self, *args, **kwargs):
         if self.video and not self.video_path_encrypted:
@@ -51,11 +51,17 @@ class Film(models.Model):
 
 
 class FilmGenre(models.Model):
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["film", "genre"], name="film_genre_unique")]
+
     film = models.ForeignKey(Film, on_delete=models.CASCADE)
     genre = models.ForeignKey(Genre, on_delete=models.CASCADE)
 
 
 class Comment(models.Model):
+    class Meta:
+        indexes = [models.Index(fields=["film", "created_at", "id"], name="comment_film_time")]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)  # Связь с моделью пользователя
     film = models.ForeignKey(Film, on_delete=models.CASCADE)
     text = models.TextField()
@@ -66,6 +72,9 @@ class Comment(models.Model):
 
 
 class WatchHistory(models.Model):
+    class Meta:
+        indexes = [models.Index(fields=["user", "watched_at", "id"], name="history_user_time")]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)  # Связь с моделью пользователя
     film = models.ForeignKey(Film, on_delete=models.CASCADE)
     watched_at = models.DateTimeField(auto_now_add=True)
@@ -75,6 +84,9 @@ class WatchHistory(models.Model):
 
 
 class Rating(models.Model):
+    class Meta:
+        indexes = [models.Index(fields=["film", "rating"], name="rating_film_score")]
+
     rating = models.DecimalField(max_digits=4, decimal_places=2)
     rated_at = models.DateTimeField(auto_now_add=True)
     film = models.ForeignKey(Film, on_delete=models.CASCADE, related_name="rating_set")

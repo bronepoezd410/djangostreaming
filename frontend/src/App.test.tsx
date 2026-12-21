@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import axios from "axios";
 import App from "./App";
@@ -8,7 +8,9 @@ jest.mock("axios", () => ({ get: jest.fn() }));
 jest.mock("./config", () => ({ API_ORIGIN: "http://localhost:8000", SITE_KEY: "" }));
 
 test("guest can open login and receives a clear message without captcha configuration", async () => {
-  (axios.get as jest.Mock).mockResolvedValue({ data: [] });
+  (axios.get as jest.Mock).mockImplementation((url: string) => Promise.resolve({
+    data: url.endsWith("/genres/") ? [] : { count: 0, results: [], next: null },
+  }));
   render(<MemoryRouter><App /></MemoryRouter>);
   fireEvent.click(screen.getByRole("button", { name: "Войти" }));
   const password = screen.getByPlaceholderText("Пароль");
@@ -17,4 +19,30 @@ test("guest can open login and receives a clear message without captcha configur
   fireEvent.change(password, { target: { value: "test-password" } });
   fireEvent.click(within(form).getByRole("button", { name: "Войти" }));
   expect(await screen.findByText(/Проверка reCAPTCHA недоступна/)).toBeInTheDocument();
+});
+
+test("catalog shares its first request, loads more and resets filters", async () => {
+  const mockGet = axios.get as jest.Mock;
+  mockGet.mockClear();
+  const card = (id: number) => ({
+    id, title: `Movie ${id}`, image: null, genres: [], description: "Test", duration: 80, average_rating: null,
+  });
+  mockGet.mockImplementation((url: string, options) => {
+    if (url.endsWith("/genres/")) return Promise.resolve({ data: [] });
+    const { page, search } = options.params;
+    const data = search ? { results: [], count: 0, next: null }
+      : { results: [card(page)], count: 2, next: page === 1 ? "next" : null };
+    return Promise.resolve({ data });
+  });
+  render(<MemoryRouter><App /></MemoryRouter>);
+  const more = await screen.findByText(/Показать ещё/);
+  expect(mockGet.mock.calls.filter(([url]) => url.endsWith("/films/"))).toHaveLength(1);
+  fireEvent.click(more);
+  expect(await screen.findByAltText("Movie 2")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Поиск по названию"), { target: { value: "unknown" } });
+  fireEvent.click(screen.getByText("Применить фильтры"));
+  expect(await screen.findByText("Фильмы не найдены")).toBeInTheDocument();
+  fireEvent.click(screen.getByTitle("Очистить фильтры"));
+  await waitFor(() => expect(screen.getByText(/Показать ещё/)).toBeInTheDocument());
+  expect(mockGet.mock.calls[mockGet.mock.calls.length - 1][1].params.duration__lte).toBeUndefined();
 });

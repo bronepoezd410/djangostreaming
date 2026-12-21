@@ -8,15 +8,13 @@ from axes.handlers.proxy import AxesProxyHandler
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Avg
+from .catalog import FilmQuery, FilmPagination, catalog_queryset, review_queryset
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
-from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import APIException, AuthenticationFailed, ValidationError
-from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -25,7 +23,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .sessions import check_origin, session_response
 from .models import Comment, Film, Genre, Rating, WatchHistory
-from .serializers import (CommentSerializer, FilmSerializer, GenreSerializer, RatingSerializer,
+from .serializers import (CommentSerializer, FilmSerializer, FilmCardSerializer, GenreSerializer, RatingSerializer,
                           RegisterSerializer, UserSerializer, WatchHistorySerializer)
 
 logger = logging.getLogger(__name__)  
@@ -181,7 +179,7 @@ class UserReviewsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, user_id):
-        reviews = Rating.objects.filter(user_id=user_id)
+        reviews = review_queryset().filter(user_id=user_id)
         serializer = RatingSerializer(reviews, many=True, context={'request': request})
         return Response(serializer.data)
         
@@ -190,33 +188,24 @@ class FilmViewSet(viewsets.ModelViewSet):
     permission_classes = [CatalogPermission]
     queryset = Film.objects.all()
     serializer_class = FilmSerializer
-    filter_backends = [DjangoFilterBackend, SearchFilter]
-    filterset_fields = ['genres', 'duration']
-    search_fields = ['title']
+    filter_backends = []
+    pagination_class = FilmPagination
+
+    def get_serializer_class(self):
+        if self.action == "list" and self.request.query_params.get("compact") == "1":
+            return FilmCardSerializer
+        return FilmSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
-        duration = self.request.query_params.get('duration__lte')
-        if duration:
-            queryset = queryset.filter(duration__lte=duration)
-        genres = self.request.query_params.get('genres')
-        if genres:
-            genre_list = genres.split(',')
-            queryset = queryset.filter(genres__name__in=genre_list).distinct()
-        queryset = queryset.annotate(avg_rating=Avg('rating_set__rating'))
-        ordering = self.request.query_params.get('ordering', None)
+        if self.action == "retrieve":
+            # A single object needs no pagination, filters or per-list sorting.
+            return catalog_queryset({}, detail=True)
+        if self.action != "list":
+            return super().get_queryset()
+        form = FilmQuery(data=self.request.query_params)
+        form.is_valid(raise_exception=True)
+        return catalog_queryset(form.validated_data, compact=self.get_serializer_class() is FilmCardSerializer)
 
-        if ordering == 'average_rating':
-            queryset = queryset.order_by('avg_rating')
-        elif ordering == '-average_rating':
-            queryset = queryset.order_by('-avg_rating')
-
-        return queryset
-
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
 
 class GenreViewSet(viewsets.ModelViewSet):
     permission_classes = [CatalogPermission]
@@ -247,7 +236,7 @@ class CommentUpdateDeleteView(APIView):
         comment = self.get_object(comment_id)
         if not comment or (film_id is not None and comment.film_id != film_id):
             return Response({"detail": "Комментарий не найден."}, status=status.HTTP_404_NOT_FOUND)
-        if comment.user != request.user:
+        if comment.user_id != request.user.pk:
             return Response({"detail": "Вы не можете редактировать чужой комментарий."}, status=status.HTTP_403_FORBIDDEN)
 
         serializer = CommentSerializer(comment, data=request.data, partial=True, context={'request': request})
@@ -260,7 +249,7 @@ class CommentUpdateDeleteView(APIView):
         comment = self.get_object(comment_id)
         if not comment or (film_id is not None and comment.film_id != film_id):
             return Response({"detail": "Комментарий не найден."}, status=status.HTTP_404_NOT_FOUND)
-        if comment.user != request.user:
+        if comment.user_id != request.user.pk:
             return Response({"detail": "Вы не можете удалить чужой комментарий."}, status=status.HTTP_403_FORBIDDEN)
 
         comment.delete()
@@ -269,7 +258,11 @@ class CommentUpdateDeleteView(APIView):
 class CommentListView(APIView):
     permission_classes = [AllowAny]
     def get(self, request, film_id):
-        comments = Comment.objects.filter(film_id=film_id).order_by('-created_at')
+        comments = Comment.objects.select_related("user__profile").only(
+            "id", "user_id", "film_id", "text", "created_at", "user__username", "user__profile__avatar"
+        ).filter(
+            film_id=film_id
+        ).order_by("-created_at", "-pk")
         serializer = CommentSerializer(comments, many=True, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
         
@@ -278,7 +271,7 @@ class RatingListCreateView(APIView):
 
     def get(self, request, film_id):
         logger.info(f"Получен запрос на получение отзывов для фильма {film_id}")
-        ratings = Rating.objects.filter(film_id=film_id)
+        ratings = review_queryset().filter(film_id=film_id)
         serializer = RatingSerializer(ratings, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -291,8 +284,6 @@ class RatingListCreateView(APIView):
 
         data = request.data.copy()
         data["film_id"] = film_id
-        data["user"] = request.user.id  
-
 
         serializer = RatingSerializer(data=data, context={'request': request})
         if serializer.is_valid():
@@ -316,13 +307,11 @@ class RatingUpdateView(APIView):
         if not rating:
             return Response({"detail": "Отзыв не найден."}, status=status.HTTP_404_NOT_FOUND)
 
-        if rating.user != request.user:
+        if rating.user_id != request.user.pk:
             return Response({"detail": "Вы не можете редактировать чужие отзывы."}, status=status.HTTP_403_FORBIDDEN)
 
         data = request.data.copy()
         data["film_id"] = film_id
-        data["user"] = request.user.id  
-
 
         serializer = RatingSerializer(rating, data=data, context={'request': request}, partial=False)
 
@@ -353,7 +342,7 @@ class WatchHistoryViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by("-watched_at")
+        return self.queryset.filter(user=self.request.user).order_by("-watched_at", "-pk")
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

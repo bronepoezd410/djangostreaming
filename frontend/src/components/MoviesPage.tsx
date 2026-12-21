@@ -1,29 +1,22 @@
 import React, { useState } from 'react';
 import MovieFilter from './MovieFilter';
+import { initialFilters } from "../services/catalog";
 import MovieList from './MovieList';
 
 const MoviesPage: React.FC = () => {
-  const [filters, setFilters] = useState<{ genre: string[]; duration: number; search: string }>({
-    genre: [],
-    duration: 300,
-    search: ''
-  });
-
-  const handleFilterChange = (newFilters: { genre: string[]; duration: number; search: string }) => {
-    setFilters(newFilters);
-  };
+  const [filters, setFilters] = useState(initialFilters);
 
   return (
     
     <div className="flex">
       {/* Панель фильтров */}
       <div className="w-1/4">
-        <MovieFilter onFilterChange={handleFilterChange} />
+        <MovieFilter onFilterChange={setFilters} />
       </div>
 
       {/* Список фильмов */}
       <div className="w-3/4">
-        <MovieList filters={filters} />
+        <MovieList key={JSON.stringify(filters)} filters={filters} />
       </div>
     </div>
   );

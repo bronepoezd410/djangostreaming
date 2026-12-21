@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Film, Genre, Comment, WatchHistory, Rating, FilmGenre
+from .catalog import film_reviews
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import User
 import re
@@ -44,7 +45,7 @@ class RatingSerializer(serializers.ModelSerializer):
 
         film_id = validated_data.pop('film_id')
         try:
-            film = Film.objects.get(id=film_id)
+            film = Film.objects.only("id", "title", "image").get(id=film_id)
         except Film.DoesNotExist:
             raise serializers.ValidationError("Фильм с указанным ID не существует")
 
@@ -56,10 +57,12 @@ class RatingSerializer(serializers.ModelSerializer):
         return rating
 
     def update(self, instance, validated_data):
+        if validated_data.get('film_id') == instance.film_id:
+            validated_data.pop('film_id')
         if 'film_id' in validated_data:
             film_id = validated_data.pop('film_id')
             try:
-                film = Film.objects.get(id=film_id)
+                film = Film.objects.only("id", "title", "image").get(id=film_id)
                 instance.film = film
             except Film.DoesNotExist:
                 raise serializers.ValidationError("Фильм с указанным ID не существует")
@@ -77,9 +80,21 @@ class GenreSerializer(serializers.ModelSerializer):
         model = Genre
         fields = '__all__'
 
+class CatalogListSerializer(serializers.ListSerializer):
+    """Use prefetched lists on reads and regular relations after creating or editing a film."""
+
+    def get_attribute(self, instance):
+        attr = "catalog_" + self.field_name
+        if hasattr(instance, attr):
+            return getattr(instance, attr)
+        if self.field_name == "reviews":
+            return film_reviews(instance.rating_set.all())
+        return super().get_attribute(instance)
+
+
 class FilmSerializer(serializers.ModelSerializer):
-    genres = GenreSerializer(many=True, read_only=True)
-    reviews = RatingSerializer(many=True, read_only=True, source='rating_set')
+    genres = CatalogListSerializer(child=GenreSerializer(), read_only=True)
+    reviews = CatalogListSerializer(child=RatingSerializer(), read_only=True, source="rating_set")
     average_rating = serializers.SerializerMethodField()
     video_url = serializers.SerializerMethodField()
 
@@ -90,7 +105,10 @@ class FilmSerializer(serializers.ModelSerializer):
         extra_kwargs = {"video": {"write_only": True, "required": False}}
 
     def get_average_rating(self, obj):
-        avg = obj.rating_set.aggregate(Avg('rating'))['rating__avg']
+        if hasattr(obj, "avg_rating"):
+            avg = obj.avg_rating
+        else:
+            avg = obj.rating_set.aggregate(Avg("rating"))["rating__avg"]
         return round(avg, 2) if avg is not None else None
 
     def get_video_url(self, obj):
@@ -100,6 +118,11 @@ class FilmSerializer(serializers.ModelSerializer):
             return url
         return None
 
+
+
+class FilmCardSerializer(FilmSerializer):
+    class Meta(FilmSerializer.Meta):
+        fields = ["id", "title", "description", "image", "duration", "genres", "average_rating"]
 
 
 class FilmGenreSerializer(serializers.ModelSerializer):

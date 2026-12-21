@@ -1,4 +1,4 @@
-﻿import re
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -73,7 +73,7 @@ def stream_video(request, video_id):
         if not mark:
             return JsonResponse({"error": "Откройте фильм заново."}, status=403)
 
-    film = get_object_or_404(Film, id=video_id)
+    film = get_object_or_404(Film.objects.only("id", "video"), id=video_id)
     if not film.video:
         raise Http404
     path = Path(film.video.path).resolve()

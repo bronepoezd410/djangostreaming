@@ -13,7 +13,7 @@ interface FilterProps {
 const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [duration, setDuration] = useState<number>(150);
+  const [duration, setDuration] = useState<number>(300);
   const [search, setSearch] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
@@ -47,9 +47,9 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
 
   const handleClearFilters = () => {
     setSelectedGenres([]);
-    setDuration(150);
+    setDuration(300);
     setSearch("");
-    onFilterChange({ genre: [], duration: 150, search: "" });
+    onFilterChange({ genre: [], duration: 300, search: "" });
   };
 
   return (
@@ -64,6 +64,7 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
           type="text"
           className="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:outline-none transition duration-200"
           placeholder="Введите название фильма"
+          aria-label="Поиск по названию"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -83,7 +84,7 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
               genres.map((genre) => (
                 <label
                   key={genre.id}
-                  className="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-gray-700 transition duration-150"
+                  className="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-gray-700 transition duration-300"
                 >
                   <input
                     type="checkbox"
@@ -127,13 +128,13 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
             style={{ transform: `translateX(${(duration / 300) * 100 - 50}%)` }}
           >
             <div className="bg-red-500 text-white text-xs px-2 py-1 rounded-full shadow-md">
-              {`<${duration} мин`}
+              {duration === 300 ? "Без ограничения" : `≤ ${duration} мин`}
             </div>
           </div>
         </div>
         <div className="flex justify-between text-xs text-gray-400 mt-2">
           <span>0 мин</span>
-          <span>300 мин</span>
+          <span>Без лимита</span>
         </div>
       </div>
 
