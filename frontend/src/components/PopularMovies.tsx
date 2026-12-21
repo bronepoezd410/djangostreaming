@@ -1,15 +1,16 @@
+import { API_ORIGIN } from "../config";
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 import MovieCard from './MovieCard';
-console.log('API URL:', process.env.REACT_APP_API_URL);
+
 const PopularMovies = () => {
   const [movies, setMovies] = useState<any[]>([]);
   const movieContainerRef = useRef<HTMLDivElement | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    axios.get('http://localhost:8000/api/films/')
+    axios.get(`${API_ORIGIN}/api/films/`)
       .then(response => {
         setMovies(response.data);
       })
@@ -76,7 +77,7 @@ const PopularMovies = () => {
                   <Link to={`/films/${movie.id}`}>
                     <MovieCard 
                       title={movie.title}
-                      image={movie.image || `${process.env.REACT_APP_API_URL}/media/films/blank_film.jpg`}
+                      image={movie.image || `${API_ORIGIN}/media/films/blank_film.jpg`}
                       genres={movie.genres}
                       description={movie.description}
                       average_rating={movie.average_rating}

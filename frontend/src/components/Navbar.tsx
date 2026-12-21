@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -14,7 +15,7 @@ const Navbar = () => {
 
     if (token) {
       axios
-        .post(`${process.env.REACT_APP_API_URL}/api/token/verify/`, { token })
+        .post(`${API_ORIGIN}/api/token/verify/`, { token })
         .then(() => {
           setIsAuthenticated(true);
           setUsername(storedUsername || "");
@@ -41,7 +42,7 @@ const Navbar = () => {
         <div className="text-3xl font-extrabold">
           <a href="/" className="text-white">
             <img
-              src={`${process.env.REACT_APP_API_URL}/media/films/logo.png`}
+              src={`${API_ORIGIN}/media/films/logo.png`}
               alt="Logo"
               className="max-h-20 transition-transform transform hover:scale-105"
             />

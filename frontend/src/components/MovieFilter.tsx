@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
@@ -18,7 +19,7 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8000/api/genres/")
+      .get(`${API_ORIGIN}/api/genres/`)
       .then((response) => {
         console.log("Genres response:", response.data);
         if (Array.isArray(response.data)) {

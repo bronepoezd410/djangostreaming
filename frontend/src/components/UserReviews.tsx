@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
@@ -33,7 +34,7 @@ const UserReviews: React.FC = () => {
 
       console.log("Запрос отзывов для пользователя:", userId);
       axios
-        .get(`http://localhost:8000/api/user/${userId}/reviews/`, {
+        .get(`${API_ORIGIN}/api/user/${userId}/reviews/`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((response) => {
@@ -66,7 +67,7 @@ const UserReviews: React.FC = () => {
 
     try {
       console.log("Отправка запроса на удаление отзыва...");
-      await axios.delete(`http://localhost:8000/films/${filmId}/ratings/${reviewId}/delete/`, {
+      await axios.delete(`${API_ORIGIN}/films/${filmId}/ratings/${reviewId}/delete/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 

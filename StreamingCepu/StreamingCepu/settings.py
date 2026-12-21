@@ -8,7 +8,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')  
 TEST_RUNNER = 'django.test.runner.DiscoverRunner'
 
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'default-secret-key-for-local-dev')
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000").rstrip("/")
+API_ORIGIN = os.getenv("API_ORIGIN", "http://localhost:8000").rstrip("/")
 
 DEBUG = True
 
@@ -16,7 +18,7 @@ ALLOWED_HOSTS = []
 
 CORS_ALLOW_ALL_ORIGINS = False  # Отключаем доступ для всех источников
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+    FRONTEND_ORIGIN,
     "http://frontend:3000",
 ]
 
@@ -143,20 +145,20 @@ CONTENT_SECURITY_POLICY = {
         'default-src': ["'self'"],
         'script-src': [
             "'self'",
-            "http://localhost:3000",
+            FRONTEND_ORIGIN,
             "'unsafe-inline'",  # Временно для React
         ],
         'style-src': [
             "'self'",
-            "http://localhost:3000",
+            FRONTEND_ORIGIN,
             "'unsafe-inline'",  # Временно для inline-стилей
         ],
         'img-src': ["'self'", "data:"],
-        'media-src': ["'self'", "http://localhost:8000"],
+        'media-src': ["'self'", API_ORIGIN],
         'connect-src': [
             "'self'",
-            "http://localhost:8000",
-            "http://localhost:3000",
+            API_ORIGIN,
+            FRONTEND_ORIGIN,
         ],
         'report-uri': '/csp-report/',
     }
@@ -211,8 +213,8 @@ SIMPLE_JWT = {
 }
 
 
-RECAPTCHA_PUBLIC_KEY = '6LdzEDArAAAAABffNXSSMuqo20I3VW6S3m-EQvaJ'
-RECAPTCHA_PRIVATE_KEY = '6LdzEDArAAAAACzFirvsGRd3ocq9mKD9DlI0BJjI'
+RECAPTCHA_PUBLIC_KEY = os.getenv("RECAPTCHA_PUBLIC_KEY", "")
+RECAPTCHA_PRIVATE_KEY = os.getenv("RECAPTCHA_PRIVATE_KEY", "")
 
 
 

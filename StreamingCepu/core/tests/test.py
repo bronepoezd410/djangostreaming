@@ -197,7 +197,7 @@ class TestStreaming(APITestCase):
     def test_stream_video_with_valid_token(self):
         """Проверка стриминга видео с валидным токеном"""
         url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': 'http://localhost:3000'}
+        headers = {'HTTP_REFERER': settings.FRONTEND_ORIGIN}
         response = self.client.get(url, **headers)
         assert response.status_code == status.HTTP_200_OK
         assert response['Content-Type'] == 'video/mp4'
@@ -216,7 +216,7 @@ class TestStreaming(APITestCase):
         """Проверка обработки несуществующего видеофайла"""
         os.remove(self.video_path)
         url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': 'http://localhost:3000'}
+        headers = {'HTTP_REFERER': settings.FRONTEND_ORIGIN}
         response = self.client.get(url, **headers)
         assert response.status_code == status.HTTP_404_NOT_FOUND
         response_data = response.json()
@@ -225,7 +225,7 @@ class TestStreaming(APITestCase):
     def test_stream_video_head_request(self):
         """Проверка HEAD-запроса для стриминга"""
         url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': 'http://localhost:3000'}
+        headers = {'HTTP_REFERER': settings.FRONTEND_ORIGIN}
         response = self.client.head(url, **headers)
         assert response.status_code == status.HTTP_200_OK
         assert response['X-Watermark-Text'] == f'u{self.user.id}'

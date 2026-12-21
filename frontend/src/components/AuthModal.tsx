@@ -1,3 +1,4 @@
+import { SITE_KEY } from "../config";
 import React, { useState, useEffect } from "react";
 import { login, register } from "../services/auth";
 import zxcvbn from "zxcvbn";
@@ -22,15 +23,15 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   // Загрузка reCAPTCHA v3
   useEffect(() => {
+    if (!SITE_KEY) return;
     const scriptId = "recaptcha-v3-script";
     if (!document.getElementById(scriptId)) {
       const script = document.createElement("script");
       script.id = scriptId;
-      script.src = "https://www.google.com/recaptcha/api.js?render=6LdzEDArAAAAABffNXSSMuqo20I3VW6S3m-EQvaJ";
+      script.src = `https://www.google.com/recaptcha/api.js?render=${SITE_KEY}`;
       script.async = true;
       script.defer = true;
       script.onerror = () => {
-        console.error("Ошибка загрузки reCAPTCHA v3");
         setErrorMessage("Не удалось загрузить reCAPTCHA.");
       };
       document.body.appendChild(script);
@@ -87,6 +88,10 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!SITE_KEY || !window.grecaptcha) {
+      setErrorMessage("???????? reCAPTCHA ??????????. ????????? ????????? ? ???????????.");
+      return;
+    }
     setErrorMessage("");
     setRecaptchaStatus("");
     setRecaptchaScore(null);
@@ -109,20 +114,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     }
 
     try {
-      const recaptchaToken = await new Promise<string>((resolve, reject) => {
-        window.grecaptcha.ready(() => {
-          window.grecaptcha
-            .execute("6LdzEDArAAAAABffNXSSMuqo20I3VW6S3m-EQvaJ", { action: isLogin ? "login" : "register" })
-            .then((token: string) => {
-              console.log("reCAPTCHA v3 токен:", token);
-              resolve(token);
-            })
-            .catch((error: any) => reject(error));
-        });
-      });
-
-      console.log("Request payload:", { username, email, password, password2, recaptcha_token: recaptchaToken });
-
       let response;
       if (isLogin) {
         response = await login(username, password);
@@ -140,9 +131,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       if (error.data?.recaptcha_score) {
         setRecaptchaScore(error.data.recaptcha_score);
       }
-      console.log("Raw error:", error);
       const { status, data } = error || {};
-      console.log("Ошибка в AuthModal:", { status, data });
 
       if (status === 403) {
         setErrorMessage("Слишком много попыток входа. Попробуйте снова через час.");

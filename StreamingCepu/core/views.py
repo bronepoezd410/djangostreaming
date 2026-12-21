@@ -51,7 +51,7 @@ def stream_video(request, video_id):
     logger.info(f"Запрос стриминга: video_id={video_id}, метод={request.method}")
     
     referer = request.META.get('HTTP_REFERER', '')
-    if not referer.startswith('http://localhost:3000'):
+    if referer != settings.FRONTEND_ORIGIN and not referer.startswith(settings.FRONTEND_ORIGIN + "/"):
         logger.warning(f"Недопустимый Referer: {referer}")
         return JsonResponse({"error": "Доступ запрещён"}, status=403)
 
@@ -60,7 +60,6 @@ def stream_video(request, video_id):
     logger.info(f"Путь к видео: {video_path}")
 
     token = request.GET.get('token')
-    logger.info(f"Получен токен: {token}")
     watermark_text = "fu"
     if token:
         try:
@@ -358,7 +357,6 @@ class CommentCreateView(APIView):
 
     def post(self, request, film_id):
         logger.info(f"Пользователь: {request.user}, ID: {request.user.id}")
-        logger.info(f"Входные данные: {request.data}")
         data = request.data.copy()
         data['film'] = film_id
         # Если 'user' не передан с фронта, используем request.user.id

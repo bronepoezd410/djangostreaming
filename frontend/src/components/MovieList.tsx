@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom'; // Импортируем Link
@@ -22,7 +23,7 @@ const MovieList: React.FC<MovieListProps> = ({ filters }) => {
   const [filteredMovies, setFilteredMovies] = useState<Movie[]>([]);
 
   useEffect(() => {
-    axios.get('http://localhost:8000/api/films/')
+    axios.get(`${API_ORIGIN}/api/films/`)
       .then(response => {
         setMovies(response.data);
         setFilteredMovies(response.data);
@@ -55,7 +56,7 @@ const MovieList: React.FC<MovieListProps> = ({ filters }) => {
             <Link to={`/films/${movie.id}`}>
               <MovieCard 
                 title={movie.title}
-                image={movie.image || `${process.env.REACT_APP_API_URL}/media/films/blank_film.jpg`}
+                image={movie.image || `${API_ORIGIN}/media/films/blank_film.jpg`}
                 genres={movie.genres}
                 description={movie.description}
                 average_rating={movie.average_rating}

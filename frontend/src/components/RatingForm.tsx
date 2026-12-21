@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
@@ -26,7 +27,7 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
 
     console.log("Получение существующих отзывов...");
     try {
-      const response = await axios.get(`http://localhost:8000/films/${filmId}/ratings/`, {
+      const response = await axios.get(`${API_ORIGIN}/films/${filmId}/ratings/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -83,8 +84,8 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
 
       const method = existingRating ? "put" : "post";
       const url = existingRating
-        ? `http://localhost:8000/films/${filmId}/ratings/${existingRating.id}/`
-        : `http://localhost:8000/films/${filmId}/ratings/`;
+        ? `${API_ORIGIN}/films/${filmId}/ratings/${existingRating.id}/`
+        : `${API_ORIGIN}/films/${filmId}/ratings/`;
 
       const data = {
         rating: Number(rating).toFixed(2),

@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
@@ -47,7 +48,7 @@ const UserProfile: React.FC = () => {
     }
 
     axios
-      .get("http://localhost:8000/api/profile/", {
+      .get(`${API_ORIGIN}/api/profile/`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((response) => {
@@ -66,7 +67,7 @@ const UserProfile: React.FC = () => {
     if (!token) return setError("Пользователь не аутентифицирован");
 
     try {
-      await axios.put("http://localhost:8000/api/profile/", formData, {
+      await axios.put(`${API_ORIGIN}/api/profile/`, formData, {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       });
 
@@ -93,7 +94,7 @@ const UserProfile: React.FC = () => {
     formData.append("avatar", file);
 
     try {
-      const response = await axios.put("http://localhost:8000/api/profile/avatar/", formData, {
+      const response = await axios.put(`${API_ORIGIN}/api/profile/avatar/`, formData, {
         headers: { "Content-Type": "multipart/form-data", Authorization: `Bearer ${token}` },
       });
 
@@ -109,7 +110,7 @@ const UserProfile: React.FC = () => {
     if (!token) return setError("Пользователь не аутентифицирован");
 
     try {
-      await axios.delete("http://localhost:8000/api/profile/avatar/", {
+      await axios.delete(`${API_ORIGIN}/api/profile/avatar/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -130,7 +131,7 @@ const UserProfile: React.FC = () => {
 
       <div className="flex flex-col items-center mb-8">
         <img
-          src={user.avatar ? `http://localhost:8000${user.avatar}` : "avatar-placeholder.png"}
+          src={user.avatar ? `${API_ORIGIN}${user.avatar}` : "avatar-placeholder.png"}
           alt="Аватарка"
           className="rounded-full w-32 h-32 object-cover border-4 border-red-500 shadow-lg"
         />

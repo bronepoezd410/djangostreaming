@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useState } from "react";
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
@@ -64,7 +65,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
     try {
       console.log("Отправляемые данные:", data);
       const response = await axios.post(
-        `http://localhost:8000/api/films/${filmId}/comments/`,
+        `${API_ORIGIN}/api/films/${filmId}/comments/`,
         data,
         {
           headers: {
@@ -95,7 +96,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
 
     try {
       console.log(`Удаление комментария с ID: ${commentId}`);
-      await axios.delete(`http://localhost:8000/api/films/${filmId}/comments/${commentId}/`, {
+      await axios.delete(`${API_ORIGIN}/api/films/${filmId}/comments/${commentId}/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

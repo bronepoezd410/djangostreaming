@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 // MoviePage.tsx
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
@@ -52,7 +53,7 @@ const MoviePage = () => {
   useEffect(() => {
     const token = localStorage.getItem("access");
     axios
-      .get(`http://localhost:8000/api/films/${id}/`, {
+      .get(`${API_ORIGIN}/api/films/${id}/`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
       .then((response) => {
@@ -79,7 +80,7 @@ const MoviePage = () => {
       });
 
     axios
-      .get(`http://localhost:8000/api/films/${id}/comments/list/`, {
+      .get(`${API_ORIGIN}/api/films/${id}/comments/list/`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
       .then((response) => {

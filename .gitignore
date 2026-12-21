@@ -1,4 +1,3 @@
-```gitignore
 # Python / Django
 *.py[cod]
 __pycache__/
@@ -65,3 +64,5 @@ mysql-volume-backup.tar.gz
 # Temporary files
 *.tmp
 *.temp
+
+compose.local.yaml

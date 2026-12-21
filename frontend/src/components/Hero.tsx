@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect } from "react";
 
 const randomTitles = [
@@ -18,7 +19,7 @@ const Hero = () => {
     <section
       className="relative h-[500px] bg-cover bg-center flex items-center justify-center text-white text-center"
       style={{
-        backgroundImage: `url(${process.env.REACT_APP_API_URL}/media/films/background1.jpg)`,
+        backgroundImage: `url(${API_ORIGIN}/media/films/background1.jpg)`,
       }}
     >
       {/* Затемнение */}

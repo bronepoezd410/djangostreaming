@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 // MovieRatingForm.tsx
 import React, { useState } from 'react';
 import axios from 'axios';
@@ -13,7 +14,7 @@ const MovieRatingForm: React.FC<MovieRatingFormProps> = ({ filmId }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     axios
-      .post(`http://localhost:8000/api/films/${filmId}/ratings/`, { rating, comment })
+      .post(`${API_ORIGIN}/api/films/${filmId}/ratings/`, { rating, comment })
       .then((response) => {
         console.log('Отзыв успешно отправлен', response.data);
         setRating(0);

@@ -1,0 +1,8 @@
+node_modules
+**/__pycache__
+*.log
+logs
+.env*
+media
+*.sql
+*.sqlite3

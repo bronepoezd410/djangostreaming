@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import { FaFacebookF, FaTelegram, FaVk } from "react-icons/fa6";
 
 
@@ -8,7 +9,7 @@ const Footer = () => {
         {/* Логотип и копирайт */}
         <div className="flex items-center space-x-4 mb-6 md:mb-0">
           <img
-            src={`${process.env.REACT_APP_API_URL}/media/films/logo.png`}
+            src={`${API_ORIGIN}/media/films/logo.png`}
             alt="Logo"
             className="h-12 transition-transform transform hover:scale-105 duration-300"
           />

@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "../config";
 import React from "react";
 
 interface MoviePosterProps {
@@ -6,7 +7,7 @@ interface MoviePosterProps {
 }
 
 const MoviePoster: React.FC<MoviePosterProps> = ({ image, title }) => {
-  const imageUrl = image ? image : `${process.env.REACT_APP_API_URL}/media/films/blank_film.jpg`; // Постер по умолчанию
+  const imageUrl = image ? image : `${API_ORIGIN}/media/films/blank_film.jpg`; // Постер по умолчанию
 
   return (
     <img

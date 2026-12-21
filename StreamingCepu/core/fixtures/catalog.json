@@ -1,0 +1,2184 @@
+[
+  {
+    "model": "core.genre",
+    "pk": 20,
+    "fields": {
+      "name": "Артхаус"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 4,
+    "fields": {
+      "name": "Боевик"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 19,
+    "fields": {
+      "name": "Вестерн"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 13,
+    "fields": {
+      "name": "Военный"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 9,
+    "fields": {
+      "name": "Детектив"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 15,
+    "fields": {
+      "name": "Документальный"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 2,
+    "fields": {
+      "name": "Драма"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 12,
+    "fields": {
+      "name": "Исторический"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 1,
+    "fields": {
+      "name": "Комедия"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 16,
+    "fields": {
+      "name": "Криминал"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 7,
+    "fields": {
+      "name": "Мелодрама"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 14,
+    "fields": {
+      "name": "Музыкальный"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 3,
+    "fields": {
+      "name": "Мультфильм"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 10,
+    "fields": {
+      "name": "Приключения"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 11,
+    "fields": {
+      "name": "Семейный"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 18,
+    "fields": {
+      "name": "Спорт"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 8,
+    "fields": {
+      "name": "Триллер"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 6,
+    "fields": {
+      "name": "Ужасы"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 5,
+    "fields": {
+      "name": "Фантастика"
+    }
+  },
+  {
+    "model": "core.genre",
+    "pk": 17,
+    "fields": {
+      "name": "Фэнтези"
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 4,
+    "fields": {
+      "title": "Интерстеллар",
+      "description": "Фантастический эпос о путешествии через червоточину в поисках нового дома для человечества.",
+      "release_date": "2014-11-06",
+      "duration": "169",
+      "image": "films/258955.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 5,
+    "fields": {
+      "title": "Начало",
+      "description": "Фильм о проникновении в сны и манипуляции сознанием.",
+      "release_date": "2010-07-16",
+      "duration": "148",
+      "image": "films/6d34b08f02ee473298b136d0c522_sUuiCnE.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 6,
+    "fields": {
+      "title": "Матрица",
+      "description": "Хакер Нео узнает, что его мир — это симуляция, созданная машинами.",
+      "release_date": "1999-03-31",
+      "duration": "136",
+      "image": "films/orig.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 7,
+    "fields": {
+      "title": "Властелин колец: Братство кольца",
+      "description": "Фродо и его друзья отправляются в опасное путешествие, чтобы уничтожить Кольцо Всевластия.",
+      "release_date": "2001-12-19",
+      "duration": "178",
+      "image": "films/orig_1.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 8,
+    "fields": {
+      "title": "Крестный отец",
+      "description": "Эпическая история о сицилийской мафиозной семье Корлеоне.",
+      "release_date": "1972-03-24",
+      "duration": "175",
+      "image": "films/10370-1000x830.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 9,
+    "fields": {
+      "title": "Темный рыцарь",
+      "description": "Бэтмен сражается с хаосом, который сеет Джокер в Готэме.",
+      "release_date": "2008-07-18",
+      "duration": "152",
+      "image": "films/Тёмный_рыцарь_2008_постер.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 10,
+    "fields": {
+      "title": "Побег из Шоушенка",
+      "description": "История о надежде и дружбе в тюрьме Шоушенк.",
+      "release_date": "1994-09-23",
+      "duration": "142",
+      "image": "films/Movie_poster_the_shawshank_redemption.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 11,
+    "fields": {
+      "title": "Форрест Гамп",
+      "description": "Жизнь человека с низким IQ, который становится свидетелем ключевых событий истории США.",
+      "release_date": "1994-07-06",
+      "duration": "142",
+      "image": "films/p15829_v_v13_aa.jpeg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 12,
+    "fields": {
+      "title": "Звездные войны: Эпизод IV – Новая надежда",
+      "description": "Люк Скайуокер присоединяется к повстанцам, чтобы сразиться с Империей.",
+      "release_date": "1977-05-25",
+      "duration": "121",
+      "image": "films/orig_2.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 13,
+    "fields": {
+      "title": "Терминатор 2: Судный день",
+      "description": "Робот-терминатор защищает молодого Джона Коннора от более совершенного киборга.",
+      "release_date": "1991-07-03",
+      "duration": "137",
+      "image": "films/w1500_37671851.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 14,
+    "fields": {
+      "title": "Чужой",
+      "description": "Экипаж космического корабля сталкивается с смертоносным инопланетным существом.",
+      "release_date": "1979-05-25",
+      "duration": "117",
+      "image": "films/3F3F3F3F3F-3F3F3F.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 15,
+    "fields": {
+      "title": "Титаник",
+      "description": "История любви на фоне крушения легендарного корабля.",
+      "release_date": "1997-12-19",
+      "duration": "195",
+      "image": "films/576x.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 16,
+    "fields": {
+      "title": "Гладиатор",
+      "description": "Генерал Максимус становится гладиатором, чтобы отомстить за свою семью.",
+      "release_date": "2000-05-05",
+      "duration": "155",
+      "image": "films/orig_3.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 17,
+    "fields": {
+      "title": "Бойцовский клуб",
+      "description": "Мужчина создает подпольный бойцовский клуб как форму протеста против общества.",
+      "release_date": "1999-10-15",
+      "duration": "139",
+      "image": "films/orig_4.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 18,
+    "fields": {
+      "title": "Пираты Карибского моря: Проклятие Черной жемчужины",
+      "description": "Капитан Джек Воробей ищет свой корабль, Черную жемчужину.",
+      "release_date": "2003-07-09",
+      "duration": "143",
+      "image": "films/orig_5.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 19,
+    "fields": {
+      "title": "Гарри Поттер и философский камень",
+      "description": "Мальчик-волшебник узнает о своей магической природе и поступает в Хогвартс.",
+      "release_date": "2001-11-16",
+      "duration": "152",
+      "image": "films/images.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 20,
+    "fields": {
+      "title": "Аватар",
+      "description": "Человек становится частью инопланетной расы на планете Пандора.",
+      "release_date": "2009-12-18",
+      "duration": "162",
+      "image": "films/orig_6.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 21,
+    "fields": {
+      "title": "Джокер",
+      "description": "История становления одного из самых известных злодеев комиксов.",
+      "release_date": "2019-10-04",
+      "duration": "122",
+      "image": "films/orig_7.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 22,
+    "fields": {
+      "title": "Мстители: Финал",
+      "description": "Супергерои объединяются, чтобы остановить Таноса и восстановить вселенную.",
+      "release_date": "2019-04-26",
+      "duration": "181",
+      "image": "films/567177.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 23,
+    "fields": {
+      "title": "Однажды в Голливуде",
+      "description": "История актера и его дублера на фоне изменений в киноиндустрии 1960-х.",
+      "release_date": "2019-07-26",
+      "duration": "161",
+      "image": "films/onceuponatimeinhollywood_21.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 24,
+    "fields": {
+      "title": "Дюнкерк",
+      "description": "Эвакуация союзных войск из Дюнкерка во время Второй мировой войны.",
+      "release_date": "2017-07-21",
+      "duration": "106",
+      "image": "films/Dunkirk_film_2017.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 25,
+    "fields": {
+      "title": "Джанго освобожденный",
+      "description": "Освобожденный раб ищет свою жену в довоенной Америке.",
+      "release_date": "2012-12-25",
+      "duration": "165",
+      "image": "films/130624.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 26,
+    "fields": {
+      "title": "Остров проклятых",
+      "description": "Два маршала США расследуют исчезновение пациентки из психиатрической больницы.",
+      "release_date": "2010-02-19",
+      "duration": "138",
+      "image": "films/images_1.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 27,
+    "fields": {
+      "title": "Индиана Джонс: В поисках утраченного ковчега",
+      "description": "Археолог Индиана Джонс ищет библейский Ковчег Завета.",
+      "release_date": "1981-06-12",
+      "duration": "115",
+      "image": "films/76497.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 28,
+    "fields": {
+      "title": "Криминальное чтиво",
+      "description": "Переплетающиеся истории гангстеров, боксеров и бандитов.",
+      "release_date": "1994-10-14",
+      "duration": "154",
+      "image": "films/10583-1000x830.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 29,
+    "fields": {
+      "title": "Шрек",
+      "description": "Огр Шрек отправляется в путешествие, чтобы спасти принцессу.",
+      "release_date": "2001-05-18",
+      "duration": "90",
+      "image": "films/orig_8.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 30,
+    "fields": {
+      "title": "Король Лев",
+      "description": "Молодой львенок Симба борется за свое место в кругу жизни.",
+      "release_date": "1994-06-24",
+      "duration": "88",
+      "image": "films/100459.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 31,
+    "fields": {
+      "title": "Человек-паук: Через вселенные",
+      "description": "Майлз Моралес становится новым Человеком-пауком в мультивселенной.",
+      "release_date": "2018-12-14",
+      "duration": "117",
+      "image": "films/8f56c2_FkZKITxVQAAnGSf.jpeg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 32,
+    "fields": {
+      "title": "Валл-И",
+      "description": "Робот-уборщик влюбляется и отправляется в космическое приключение.",
+      "release_date": "2008-06-27",
+      "duration": "98",
+      "image": "films/walle_19.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 33,
+    "fields": {
+      "title": "Тайна Коко",
+      "description": "Мальчик отправляется в мир мертвых, чтобы раскрыть семейную тайну.",
+      "release_date": "2017-11-22",
+      "duration": "105",
+      "image": "films/orig_9.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 34,
+    "fields": {
+      "title": "Гравитация",
+      "description": "Астронавты борются за выживание после разрушения их космического корабля.",
+      "release_date": "2013-10-04",
+      "duration": "91",
+      "image": "films/Gravity_poster.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 35,
+    "fields": {
+      "title": "Мадагаскар",
+      "description": "Группа животных из зоопарка оказывается на острове Мадагаскар.",
+      "release_date": "2005-05-27",
+      "duration": "86",
+      "image": "films/576x_1.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 36,
+    "fields": {
+      "title": "Люди Икс: Дни минувшего будущего",
+      "description": "Мутанты пытаются предотвратить апокалипсис, изменив прошлое.",
+      "release_date": "2014-05-23",
+      "duration": "132",
+      "image": "films/X-Men_Days_of_Future_Past.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 37,
+    "fields": {
+      "title": "Дэдпул",
+      "description": "Наемник с чувством юмора становится супергероем.",
+      "release_date": "2016-02-12",
+      "duration": "108",
+      "image": "films/orig_10.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 38,
+    "fields": {
+      "title": "Оно",
+      "description": "Группа детей сталкивается с древним злом в маленьком городке.",
+      "release_date": "2017-09-08",
+      "duration": "135",
+      "image": "films/1920x.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 39,
+    "fields": {
+      "title": "Сияние",
+      "description": "Писатель и его семья сталкиваются с паранормальными явлениями в отеле.",
+      "release_date": "1980-05-23",
+      "duration": "146",
+      "image": "films/orig_11.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 40,
+    "fields": {
+      "title": "Пианист",
+      "description": "История польского пианиста, пережившего Холокост.",
+      "release_date": "2002-09-06",
+      "duration": "150",
+      "image": "films/cover1_w600_3.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 41,
+    "fields": {
+      "title": "Список Шиндлера",
+      "description": "История Оскара Шиндлера, спасшего тысячи евреев во время Холокоста.",
+      "release_date": "1993-12-15",
+      "duration": "195",
+      "image": "films/orig_12.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 42,
+    "fields": {
+      "title": "Хатико: Самый верный друг",
+      "description": "История о преданности собаки своему хозяину.",
+      "release_date": "2009-03-12",
+      "duration": "93",
+      "image": "films/417719.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 43,
+    "fields": {
+      "title": "Достучаться до небес",
+      "description": "Двое мужчин сбегают из больницы и отправляются в путешествие.",
+      "release_date": "1997-02-20",
+      "duration": "87",
+      "image": "films/576x_2.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 44,
+    "fields": {
+      "title": "Леон",
+      "description": "Профессиональный убийца берет под опеку девочку-сироту.",
+      "release_date": "1994-09-14",
+      "duration": "110",
+      "image": "films/576x_3.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 45,
+    "fields": {
+      "title": "Большой куш",
+      "description": "История о подпольном мире лондонских грабителей.",
+      "release_date": "2000-09-01",
+      "duration": "104",
+      "image": "films/Snatch_Movie_Poster.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 46,
+    "fields": {
+      "title": "Игра престолов",
+      "description": "Эпическая сага о борьбе за власть в вымышленном мире.",
+      "release_date": "2011-04-17",
+      "duration": "57",
+      "image": "films/9e277c04a0c94e85ba9adb59d738.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 47,
+    "fields": {
+      "title": "Шерлок Холмс",
+      "description": "Детектив Шерлок Холмс расследует загадочные преступления.",
+      "release_date": "2009-12-25",
+      "duration": "128",
+      "image": "films/sherlockholmes_2.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 48,
+    "fields": {
+      "title": "Дракула",
+      "description": "История о вампире Дракуле и его роковой любви.",
+      "release_date": "1992-11-13",
+      "duration": "128",
+      "image": "films/orig_13.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 49,
+    "fields": {
+      "title": "Малхолланд Драйв",
+      "description": "Загадочная история о женщине, потерявшей память.",
+      "release_date": "2001-05-16",
+      "duration": "147",
+      "image": "films/208275.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 50,
+    "fields": {
+      "title": "Бегущий по лезвию",
+      "description": "Детектив охотится за репликантами в будущем Лос-Анджелесе.",
+      "release_date": "1982-06-25",
+      "duration": "117",
+      "image": "films/88656.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 51,
+    "fields": {
+      "title": "Трон: Наследие",
+      "description": "Сын программиста попадает в виртуальный мир, созданный его отцом.",
+      "release_date": "2010-12-17",
+      "duration": "125",
+      "image": "films/17884.jpg",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 52,
+    "fields": {
+      "title": "Малышка на миллион",
+      "description": "История о боксере, который борется за свою мечту.",
+      "release_date": "2004-12-15",
+      "duration": "132",
+      "image": "films/600x900.png",
+      "video": "films/videos/Interstellar Movie - Official Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.film",
+    "pk": 53,
+    "fields": {
+      "title": "Гран Торино",
+      "description": "Ветеран войны защищает своего соседа от банды.",
+      "release_date": "2008-12-12",
+      "duration": "116",
+      "image": "films/l1048753918.jpg",
+      "video": "films/videos/Interstellar_Movie_-_Official_Trailer.mp4",
+      "video_path_encrypted": null
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 2,
+    "fields": {
+      "film": "4",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 3,
+    "fields": {
+      "film": "4",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 4,
+    "fields": {
+      "film": "4",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 5,
+    "fields": {
+      "film": "5",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 6,
+    "fields": {
+      "film": "5",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 7,
+    "fields": {
+      "film": "5",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 8,
+    "fields": {
+      "film": "6",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 9,
+    "fields": {
+      "film": "6",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 10,
+    "fields": {
+      "film": "6",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 11,
+    "fields": {
+      "film": "7",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 12,
+    "fields": {
+      "film": "7",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 13,
+    "fields": {
+      "film": "7",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 14,
+    "fields": {
+      "film": "8",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 15,
+    "fields": {
+      "film": "8",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 16,
+    "fields": {
+      "film": "9",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 17,
+    "fields": {
+      "film": "9",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 18,
+    "fields": {
+      "film": "9",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 19,
+    "fields": {
+      "film": "10",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 20,
+    "fields": {
+      "film": "11",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 21,
+    "fields": {
+      "film": "11",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 22,
+    "fields": {
+      "film": "12",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 23,
+    "fields": {
+      "film": "12",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 24,
+    "fields": {
+      "film": "13",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 25,
+    "fields": {
+      "film": "13",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 26,
+    "fields": {
+      "film": "14",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 27,
+    "fields": {
+      "film": "14",
+      "genre": "6"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 28,
+    "fields": {
+      "film": "15",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 29,
+    "fields": {
+      "film": "15",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 30,
+    "fields": {
+      "film": "16",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 31,
+    "fields": {
+      "film": "16",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 32,
+    "fields": {
+      "film": "16",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 33,
+    "fields": {
+      "film": "17",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 34,
+    "fields": {
+      "film": "17",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 35,
+    "fields": {
+      "film": "18",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 36,
+    "fields": {
+      "film": "18",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 37,
+    "fields": {
+      "film": "19",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 38,
+    "fields": {
+      "film": "19",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 39,
+    "fields": {
+      "film": "20",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 40,
+    "fields": {
+      "film": "20",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 41,
+    "fields": {
+      "film": "21",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 42,
+    "fields": {
+      "film": "21",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 43,
+    "fields": {
+      "film": "22",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 44,
+    "fields": {
+      "film": "22",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 45,
+    "fields": {
+      "film": "23",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 46,
+    "fields": {
+      "film": "23",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 47,
+    "fields": {
+      "film": "24",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 48,
+    "fields": {
+      "film": "24",
+      "genre": "13"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 49,
+    "fields": {
+      "film": "25",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 50,
+    "fields": {
+      "film": "25",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 51,
+    "fields": {
+      "film": "26",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 52,
+    "fields": {
+      "film": "26",
+      "genre": "9"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 53,
+    "fields": {
+      "film": "27",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 54,
+    "fields": {
+      "film": "27",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 55,
+    "fields": {
+      "film": "28",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 56,
+    "fields": {
+      "film": "28",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 57,
+    "fields": {
+      "film": "29",
+      "genre": "3"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 58,
+    "fields": {
+      "film": "29",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 59,
+    "fields": {
+      "film": "30",
+      "genre": "3"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 60,
+    "fields": {
+      "film": "30",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 61,
+    "fields": {
+      "film": "31",
+      "genre": "3"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 62,
+    "fields": {
+      "film": "31",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 63,
+    "fields": {
+      "film": "32",
+      "genre": "3"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 64,
+    "fields": {
+      "film": "32",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 65,
+    "fields": {
+      "film": "33",
+      "genre": "3"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 66,
+    "fields": {
+      "film": "33",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 67,
+    "fields": {
+      "film": "34",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 68,
+    "fields": {
+      "film": "34",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 69,
+    "fields": {
+      "film": "35",
+      "genre": "3"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 70,
+    "fields": {
+      "film": "35",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 71,
+    "fields": {
+      "film": "36",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 72,
+    "fields": {
+      "film": "36",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 73,
+    "fields": {
+      "film": "37",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 74,
+    "fields": {
+      "film": "37",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 75,
+    "fields": {
+      "film": "38",
+      "genre": "6"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 76,
+    "fields": {
+      "film": "38",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 77,
+    "fields": {
+      "film": "39",
+      "genre": "6"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 78,
+    "fields": {
+      "film": "39",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 79,
+    "fields": {
+      "film": "40",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 80,
+    "fields": {
+      "film": "40",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 81,
+    "fields": {
+      "film": "41",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 82,
+    "fields": {
+      "film": "41",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 83,
+    "fields": {
+      "film": "42",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 84,
+    "fields": {
+      "film": "42",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 85,
+    "fields": {
+      "film": "43",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 86,
+    "fields": {
+      "film": "43",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 87,
+    "fields": {
+      "film": "44",
+      "genre": "4"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 88,
+    "fields": {
+      "film": "44",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 89,
+    "fields": {
+      "film": "45",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 90,
+    "fields": {
+      "film": "45",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 91,
+    "fields": {
+      "film": "46",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 92,
+    "fields": {
+      "film": "46",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 93,
+    "fields": {
+      "film": "47",
+      "genre": "9"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 94,
+    "fields": {
+      "film": "47",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 95,
+    "fields": {
+      "film": "48",
+      "genre": "6"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 96,
+    "fields": {
+      "film": "48",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 97,
+    "fields": {
+      "film": "49",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 98,
+    "fields": {
+      "film": "49",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 99,
+    "fields": {
+      "film": "50",
+      "genre": "5"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 100,
+    "fields": {
+      "film": "50",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 101,
+    "fields": {
+      "film": "4",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 102,
+    "fields": {
+      "film": "5",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 103,
+    "fields": {
+      "film": "6",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 104,
+    "fields": {
+      "film": "7",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 105,
+    "fields": {
+      "film": "8",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 106,
+    "fields": {
+      "film": "8",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 107,
+    "fields": {
+      "film": "9",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 108,
+    "fields": {
+      "film": "9",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 109,
+    "fields": {
+      "film": "10",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 110,
+    "fields": {
+      "film": "10",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 111,
+    "fields": {
+      "film": "11",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 112,
+    "fields": {
+      "film": "11",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 113,
+    "fields": {
+      "film": "12",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 114,
+    "fields": {
+      "film": "12",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 115,
+    "fields": {
+      "film": "13",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 116,
+    "fields": {
+      "film": "13",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 117,
+    "fields": {
+      "film": "14",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 118,
+    "fields": {
+      "film": "14",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 119,
+    "fields": {
+      "film": "15",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 120,
+    "fields": {
+      "film": "15",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 121,
+    "fields": {
+      "film": "16",
+      "genre": "13"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 122,
+    "fields": {
+      "film": "16",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 123,
+    "fields": {
+      "film": "17",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 124,
+    "fields": {
+      "film": "17",
+      "genre": "1"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 125,
+    "fields": {
+      "film": "18",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 126,
+    "fields": {
+      "film": "18",
+      "genre": "6"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 127,
+    "fields": {
+      "film": "19",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 128,
+    "fields": {
+      "film": "19",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 129,
+    "fields": {
+      "film": "20",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 130,
+    "fields": {
+      "film": "20",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 132,
+    "fields": {
+      "film": "21",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 133,
+    "fields": {
+      "film": "22",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 134,
+    "fields": {
+      "film": "22",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 135,
+    "fields": {
+      "film": "23",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 136,
+    "fields": {
+      "film": "23",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 137,
+    "fields": {
+      "film": "24",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 139,
+    "fields": {
+      "film": "25",
+      "genre": "16"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 140,
+    "fields": {
+      "film": "25",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 141,
+    "fields": {
+      "film": "26",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 142,
+    "fields": {
+      "film": "26",
+      "genre": "6"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 143,
+    "fields": {
+      "film": "27",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 144,
+    "fields": {
+      "film": "27",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 145,
+    "fields": {
+      "film": "28",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 146,
+    "fields": {
+      "film": "28",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 147,
+    "fields": {
+      "film": "29",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 148,
+    "fields": {
+      "film": "29",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 149,
+    "fields": {
+      "film": "30",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 150,
+    "fields": {
+      "film": "30",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 151,
+    "fields": {
+      "film": "31",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 152,
+    "fields": {
+      "film": "31",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 153,
+    "fields": {
+      "film": "32",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 154,
+    "fields": {
+      "film": "32",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 155,
+    "fields": {
+      "film": "33",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 156,
+    "fields": {
+      "film": "33",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 157,
+    "fields": {
+      "film": "34",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 158,
+    "fields": {
+      "film": "34",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 159,
+    "fields": {
+      "film": "35",
+      "genre": "11"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 160,
+    "fields": {
+      "film": "35",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 161,
+    "fields": {
+      "film": "36",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 162,
+    "fields": {
+      "film": "36",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 163,
+    "fields": {
+      "film": "37",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 164,
+    "fields": {
+      "film": "37",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 165,
+    "fields": {
+      "film": "38",
+      "genre": "2"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 166,
+    "fields": {
+      "film": "38",
+      "genre": "17"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 167,
+    "fields": {
+      "film": "44",
+      "genre": "8"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 168,
+    "fields": {
+      "film": "44",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 169,
+    "fields": {
+      "film": "45",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 170,
+    "fields": {
+      "film": "45",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 172,
+    "fields": {
+      "film": "46",
+      "genre": "7"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 173,
+    "fields": {
+      "film": "47",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 175,
+    "fields": {
+      "film": "48",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 176,
+    "fields": {
+      "film": "48",
+      "genre": "10"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 178,
+    "fields": {
+      "film": "49",
+      "genre": "9"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 179,
+    "fields": {
+      "film": "50",
+      "genre": "12"
+    }
+  },
+  {
+    "model": "core.filmgenre",
+    "pk": 180,
+    "fields": {
+      "film": "50",
+      "genre": "6"
+    }
+  }
+]
