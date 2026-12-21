@@ -49,7 +49,7 @@ class FilmQuery(serializers.Serializer):
 
 
 def review_queryset():
-    return Rating.objects.select_related("film", "user__profile").only(
+    return Rating.objects.annotate(cover_qid=F("film__metadata__qid")).select_related("film", "user__profile").only(
         "id", "film_id", "user_id", "rating", "comment", "rated_at",
         "film__title", "film__image", "user__username", "user__profile__avatar",
     )
@@ -63,7 +63,7 @@ def film_reviews(queryset):
 
 
 def catalog_queryset(params, *, compact=False, detail=False):
-    films = Film.objects.defer("video", "video_path_encrypted")
+    films = Film.objects.defer("video", "video_path_encrypted").annotate(catalog_qid=F("metadata__qid"))
     for field in ("duration", "duration__lte"):
         if field in params:
             films = films.filter(**{field: params[field]})

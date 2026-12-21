@@ -70,12 +70,18 @@ function FilmPage({ id }: { id: number }) {
               <div className="film-copy">
                 <MovieDetails
                   title={movie.title}
-                  description={movie.description}
+                  description={movie.synopsis || movie.description}
                   genres={movie.genres}
                   duration={movie.duration}
                   releaseDate={movie.release_date}
                   averageRating={movie.average_rating}
                 />
+                {movie.atmosphere?.length ? (
+                  <div className="mt-4 text-sm leading-6 text-gray-300">
+                    <p><strong>Атмосфера</strong> · {movie.atmosphere.join(", ")}</p>
+                    <p><strong>Темы</strong> · {movie.tags?.join(", ")}</p>
+                  </div>
+                ) : null}
               </div>
             </div>
             <div id="watch">

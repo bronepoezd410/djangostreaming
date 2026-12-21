@@ -2,6 +2,8 @@ from decimal import Decimal
 from rest_framework import serializers
 from .models import Film, Genre, Comment, WatchHistory, Rating, FilmGenre
 from .catalog import film_reviews
+from .knowledge import ENTRIES, enrichment
+from django.urls import reverse
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import User
 import re
@@ -19,6 +21,15 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RatingSerializer(serializers.ModelSerializer):
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        qid = getattr(instance, "cover_qid", None) or getattr(instance.film, "catalog_qid", None)
+        if not data["film_poster"] and qid in ENTRIES and ENTRIES[qid]["title"] == data["film_title"]:
+            path = reverse("catalog-cover", args=[qid])
+            request = self.context.get("request")
+            data["film_poster"] = request.build_absolute_uri(path) if request else path
+        return data
+
     rating = serializers.DecimalField(max_digits=4, decimal_places=2, min_value=Decimal(1), max_value=Decimal(10))
     user_id = serializers.IntegerField(read_only=True)
     username = serializers.CharField(source="user.username", read_only=True)
@@ -97,6 +108,17 @@ class CatalogListSerializer(serializers.ListSerializer):
 
 
 class FilmSerializer(serializers.ModelSerializer):
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        info = enrichment(instance)
+        if info and not data.get("image"):
+            path = reverse("catalog-cover", args=[instance.catalog_qid])
+            request = self.context.get("request")
+            data["image"] = request.build_absolute_uri(path) if request else path
+        if info and "release_date" in data:
+            data.update(info)
+        return data
+
     genres = CatalogListSerializer(child=GenreSerializer(), read_only=True)
     reviews = CatalogListSerializer(child=RatingSerializer(), read_only=True, source="rating_set")
     average_rating = serializers.SerializerMethodField()
