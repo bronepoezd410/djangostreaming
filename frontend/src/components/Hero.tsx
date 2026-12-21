@@ -1,42 +1,19 @@
-import { API_ORIGIN } from "../config";
-import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { PlayIcon } from "@heroicons/react/24/solid";
 
-const randomTitles = [
-  "🔥 Горячие фильмы этой недели",
-  "🎬 Тренды недели",
-  "🚀 Не пропусти хиты!",
-  "⭐ Самые обсуждаемые фильмы",
-];
-
-const Hero = () => {
-  const [title, setTitle] = useState(randomTitles[0]);
-
-  useEffect(() => {
-    setTitle(randomTitles[Math.floor(Math.random() * randomTitles.length)]);
-  }, []);
-
-  return (
-    <section
-      className="relative h-[500px] bg-cover bg-center flex items-center justify-center text-white text-center"
-      style={{
-        backgroundImage: `url(${API_ORIGIN}/media/films/background1.jpg)`,
-      }}
-    >
-      {/* Затемнение */}
-      <div className="absolute inset-0 bg-black opacity-70"></div>
-
-      {/* Контент */}
-      <div className="relative z-10 container mx-auto">
-        <h1 className="text-5xl font-extrabold mb-4 animate-fade-in-up">{title}</h1>
-        <p className="text-xl mb-8">Не пропустите самые ожидаемые релизы!</p>
-        {/* <button
-        className="w-full bg-gradient-to-r from-red-600 to-orange-500 hover:from-orange-600 hover:to-red-600 text-white py-3 rounded-full font-semibold shadow-md transition-transform transform hover:scale-105"
-      >
-        Смотреть сейчас
-      </button> */}
+export default function Hero() {
+  return <section className="feature">
+    <img className="art" src="/orbit.webp" alt="" />
+    <div className="wrap">
+      <div className="eyebrow">Фильм дня</div>
+      <h1>Интерстеллар</h1>
+      <div className="facts"><span>2014</span><span>Фантастика</span><span>Драма</span><span>2 ч 49 мин</span></div>
+      <p>Пилот Купер отправляется сквозь червоточину в поисках нового дома для человечества. На Земле его ждёт дочь.</p>
+      <div className="actions">
+        <Link className="primary" to="/films/4#watch"><PlayIcon />Смотреть</Link>
+        <Link className="secondary" to="/films/4"><InformationCircleIcon />Подробнее</Link>
       </div>
-    </section>
-  );
-};
-
-export default Hero;
+    </div>
+  </section>;
+}

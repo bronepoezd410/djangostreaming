@@ -71,8 +71,8 @@ const UserProfile: React.FC = () => {
   if (!user) return <div role="status" className="text-center text-xl text-white">{error || "Загрузка..."}</div>;
 
   return (
-    <div className="w-full p-6 bg-gray-800 rounded-xl shadow-md">
-      <h1 className="text-3xl font-bold text-center text-white mb-8 bg-gradient-to-r from-red-500 to-orange-500 bg-clip-text text-transparent">
+    <div className="w-full p-6 bg-gray-800">
+      <h1 className="text-3xl font-bold text-center text-white mb-8">
         Данные пользователя
       </h1>
       {error && <p className="text-red-400 text-center mb-4">{error}</p>}
@@ -81,7 +81,7 @@ const UserProfile: React.FC = () => {
         <img
           src={user.avatar ? `${API_ORIGIN}${user.avatar}` : `${API_ORIGIN}/media/avatars/default.png`}
           alt="Аватарка"
-          className="rounded-full w-32 h-32 object-cover border-4 border-red-500 shadow-lg"
+          className="w-32 h-32 object-cover border-4 border-gray-700"
         />
         <input
           type="file"
@@ -92,11 +92,11 @@ const UserProfile: React.FC = () => {
         />
         <div className="flex space-x-4 mt-4">
           <label htmlFor="avatar-upload" className="cursor-pointer">
-            <PencilIcon aria-label="Загрузить аватар" className="w-8 h-8 text-white hover:text-red-500 transition-transform transform hover:scale-110" />
+            <PencilIcon aria-label="Загрузить аватар" className="w-8 h-8 text-white hover:text-lime-300 transition-transform transform hover:scale-110" />
           </label>
           <button type="button" aria-label="Удалить аватар" disabled={busy} onClick={() => updateAvatar()}>
             <TrashIcon
-            className="w-8 h-8 text-white hover:text-red-500 cursor-pointer transition-transform transform hover:scale-110"
+            className="w-8 h-8 text-white hover:text-lime-300 cursor-pointer transition-transform transform hover:scale-110"
             />
           </button>
         </div>
@@ -113,7 +113,7 @@ const UserProfile: React.FC = () => {
                   name={field}
                   value={draft} disabled={busy} aria-label={fieldLabels[field]}
                   onChange={event => setDraft(event.target.value)}
-                  className="mt-1 p-3 w-72 border border-gray-600 rounded-xl bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500 shadow-md"
+                  className="mt-1 p-3 w-72 border border-gray-600 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
               ) : (
                 <span className="ml-2 text-gray-300">{user[field]}</span>
@@ -122,7 +122,7 @@ const UserProfile: React.FC = () => {
             {isEditingField === field ? (
               <button
                 onClick={handleSubmit} disabled={busy}
-                className="px-4 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold rounded-xl shadow-lg hover:from-red-600 hover:to-orange-600 transition duration-300"
+                className="px-4 py-2 action-fill text-white font-semibold transition duration-300"
               >
                 Сохранить
               </button>
@@ -130,7 +130,7 @@ const UserProfile: React.FC = () => {
               <button type="button" disabled={busy} aria-label={`Изменить: ${fieldLabels[field]}`}
                 onClick={() => { if (!busy) { setDraft(user[field]); setIsEditingField(field); } }}
               >
-                <PencilIcon className="w-6 h-6 text-white cursor-pointer hover:text-red-500 transition-transform transform hover:scale-110" />
+                <PencilIcon className="w-6 h-6 text-white cursor-pointer hover:text-lime-300 transition-transform transform hover:scale-110" />
               </button>
             )}
           </div>

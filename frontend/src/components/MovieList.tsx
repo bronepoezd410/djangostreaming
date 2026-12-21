@@ -1,4 +1,4 @@
-import { API_ORIGIN } from "../config";
+
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { FilmCard, Filters, loadFilms } from "../services/catalog";
 import { Link } from 'react-router-dom'; // Импортируем Link
@@ -63,29 +63,15 @@ const MovieList = ({ filters, entry }: { filters: Filters; entry: string }) => {
   }, [loading, failed]);
 
   return (
-    <div className="p-6">
-      <div className="flex flex-wrap gap-x-6 gap-y-6">
-        {movies.map((movie) => (
-          <div key={movie.id} className="flex justify-center">
-            {/* Оборачиваем MovieCard в Link */}
-            <Link to={`/films/${movie.id}`}>
-              <MovieCard 
-                title={movie.title}
-                image={movie.image || `${API_ORIGIN}/media/films/blank_film.jpg`}
-                genres={movie.genres}
-                description={movie.description}
-                average_rating={movie.average_rating}
-                duration={movie.duration}
-              />
-            </Link>
-          </div>
-        ))}
+    <div>
+      <div className="tiles">
+        {movies.map(movie => <Link key={movie.id} to={`/films/${movie.id}`}><MovieCard {...movie} /></Link>)}
       </div>
       <div className="py-5 text-center" aria-live="polite">
         {loading ? "Загрузка…" : failed ? (
           <button onClick={() => setAttempt(n => n + 1)}>Ошибка загрузки. Повторить</button>
         ) : !total ? "Фильмы не найдены" : more ? (
-          <button className="rounded-full bg-red-600 px-6 py-3 text-white"
+          <button className="secondary"
             onClick={() => { setLoading(true); setPage(n => n + 1); }}>
             Показать ещё · {movies.length} из {total}
           </button>

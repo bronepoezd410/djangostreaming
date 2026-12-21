@@ -186,7 +186,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
   };
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto mt-10 rounded-xl overflow-hidden shadow-2xl bg-gray-900">
+    <div className="relative w-full max-w-5xl mx-auto mt-10 overflow-hidden bg-gray-900">
       <div ref={wrapperRef} className="player-wrapper relative">
         <video
           ref={playerRef}
@@ -226,7 +226,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
           <button
             aria-label={playing ? "Пауза" : "Воспроизвести"}
             onClick={togglePlayback}
-            className="p-2 hover:text-red-600 transition-colors"
+            className="p-2 hover:text-lime-300 transition-colors"
           >
             {playing ? <PauseIcon className="w-8 h-8" /> : <PlayIcon className="w-8 h-8" />}
           </button>
@@ -238,7 +238,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
               max="100"
               aria-label="Позиция видео" step="any" value={progress}
               onChange={handleSeek}
-              className="w-full h-2 bg-gray-700 rounded-full cursor-pointer custom-range"
+              className="w-full h-2 bg-gray-700 cursor-pointer custom-range"
               style={{ '--progress': `${progress}%` } as React.CSSProperties}
             />
             <span className="text-sm ml-2">{formatTime(duration)}</span>
@@ -247,7 +247,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
             <button
               aria-label={muted || !volume ? "Включить звук" : "Отключить звук"}
               onClick={toggleSound}
-              className="p-2 hover:text-red-600 transition-colors"
+              className="p-2 hover:text-lime-300 transition-colors"
             >
               {muted || volume === 0 ? <SpeakerXMarkIcon className="w-6 h-6" /> : <SpeakerWaveIcon className="w-6 h-6" />}
             </button>
@@ -262,14 +262,14 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
                 setVolume(newVolume);
                 setMuted(newVolume === 0);
               }}
-              className="w-20 h-2 bg-gray-700 rounded-full cursor-pointer custom-range"
+              className="w-20 h-2 bg-gray-700 cursor-pointer custom-range"
               style={{ '--progress': `${(muted ? 0 : volume) * 100}%` } as React.CSSProperties}
             />
           </div>
           <button
             aria-label="Полноэкранный режим"
             onClick={fullscreen}
-            className="p-2 hover:text-red-600 transition-colors"
+            className="p-2 hover:text-lime-300 transition-colors"
           >
             <ArrowsPointingOutIcon className="w-6 h-6" />
           </button>

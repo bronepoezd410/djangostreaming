@@ -1,4 +1,4 @@
-import { API_ORIGIN } from "../config";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import { FilmCard, loadFilms } from "../services/catalog";
@@ -6,6 +6,7 @@ import MovieCard from './MovieCard';
 
 const PopularMovies = () => {
   const [movies, setMovies] = useState<FilmCard[]>([]);
+  const [loading, setLoading] = useState(true);
   const movieContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -14,82 +15,40 @@ const PopularMovies = () => {
       if (active) setMovies(results.slice(0, 10));
     }).catch(() => {
       if (active) setMovies([]);
+    }).finally(() => {
+      if (active) setLoading(false);
     });
 
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
+  function move(direction: number) {
     const track = movieContainerRef.current;
-    if (!track || !movies.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!track) return;
+    const end = track.scrollWidth - track.clientWidth;
+    const x = track.scrollLeft;
+    const left = direction > 0 && x >= end - 1 ? 0 : direction < 0 && x < 1 ? end :
+      x + direction * (track.clientWidth + parseFloat(getComputedStyle(track).columnGap));
+    track.scrollTo({ left });
+  }
 
-    let timer: number | undefined;
-    let visible = true;
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = undefined;
-    };
-    const sync = () => {
-      stop();
-      if (visible && !document.hidden && track.scrollWidth > track.clientWidth) {
-        timer = window.setInterval(() => {
-          if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 1) stop();
-          else track.scrollLeft += 1;
-        }, 20);
-      }
-    };
-    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer?.observe(track);
-    document.addEventListener("visibilitychange", sync);
-    window.addEventListener("resize", sync);
-    sync();
-    return () => {
-      stop();
-      observer?.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("resize", sync);
-    };
-  }, [movies.length]);
-
-  if (!movies.length) return null;
-
-  return (
-    <section className="bg-gray-100 py-16 w-full overflow-hidden px-4">
-      <div className="text-center">
-        <h2 className="text-3xl font-bold mb-8">Популярные фильмы</h2>
-        <div className="relative">
-          {/* Контейнер для прокрутки */}
-          <div 
-            ref={movieContainerRef}
-            className="overflow-x-auto whitespace-nowrap py-4 scroll-smooth"
-            style={{ scrollbarWidth: 'auto' }} // Скрываем скроллбар
-          >
-            <div className="inline-flex space-x-8">
-              {movies.map((movie) => (
-                <div key={movie.id} className="relative transition-all duration-300 ease-in-out">
-                  {/* Оборачиваем MovieCard в Link */}
-                  <Link to={`/films/${movie.id}`}>
-                    <MovieCard 
-                      title={movie.title}
-                      image={movie.image || `${API_ORIGIN}/media/films/blank_film.jpg`}
-                      genres={movie.genres}
-                      description={movie.description}
-                      average_rating={movie.average_rating}
-                      duration={movie.duration}
-                      disableHoverEffect={true} 
-                    />
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+  return <section className="wrap popular" id="popular">
+    <div className="section-title">
+      <h2>Популярное</h2>
+      <div className="arrows">
+        <button aria-label="Предыдущие фильмы" onClick={() => move(-1)}><ChevronLeftIcon /></button>
+        <button aria-label="Следующие фильмы" onClick={() => move(1)}><ChevronRightIcon /></button>
       </div>
-    </section>
-  );
+    </div>
+    <div ref={movieContainerRef} className="rail">
+      {loading && Array.from({ length: 7 }, (_, index) =>
+        <div key={index} aria-hidden="true" className="tile">
+          <div className="cover" /><h3>&nbsp;</h3><p>&nbsp;</p>
+        </div>)}
+      {movies.map(movie => <Link key={movie.id} to={`/films/${movie.id}`}><MovieCard {...movie} /></Link>)}
+    </div>
+    {!loading && !movies.length && <Link to="/#catalog">К каталогу</Link>}
+  </section>;
 };
 
 export default PopularMovies;

@@ -1,3 +1,4 @@
+import Notice from "./components/Notice";
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
@@ -18,7 +19,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/films/:id" element={<MoviePage />} />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="*" element={<p role="alert">Страница не найдена</p>} />
+        <Route path="*" element={<Notice title="Страница не найдена" />} />
       </Routes>
     </Suspense>
   );

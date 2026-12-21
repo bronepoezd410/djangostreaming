@@ -43,8 +43,8 @@ const UserReviews = ({ userId }: { userId: number }) => {
   const handlePageChange = setPage;
 
   return (
-    <div className="w-full p-6 bg-gray-800 rounded-xl shadow-md flex flex-col h-full">
-      <h2 className="text-3xl font-bold text-center text-white mb-6 bg-gradient-to-r from-red-500 to-orange-500 bg-clip-text text-transparent">
+    <div className="w-full p-6 bg-gray-800 flex flex-col h-full">
+      <h2 className="text-3xl font-bold text-center text-white mb-6">
         Ваши отзывы
       </h2>
 
@@ -59,7 +59,7 @@ const UserReviews = ({ userId }: { userId: number }) => {
           {currentReviews.map((review) => (
             <div
               key={review.id}
-              className="relative p-4 rounded-xl shadow-md transition-all duration-300 bg-gradient-to-r from-gray-800 to-gray-900 hover:shadow-lg border border-gray-700"
+              className="relative p-4 transition-all duration-300 review-tile border border-gray-700"
             >
               {/* Рейтинг в углу */}
               <div className="absolute right-2 top-2 text-yellow-400 font-semibold text-sm">
@@ -70,12 +70,12 @@ const UserReviews = ({ userId }: { userId: number }) => {
                 <img
                   src={review.film_poster || `${API_ORIGIN}/media/films/blank_film.jpg`}
                   alt={review.film_title}
-                  className="w-16 h-20 object-cover rounded-xl border-2 border-red-500 mr-3 shadow-md"
+                  className="w-16 h-20 object-cover border-2 border-gray-700 mr-3"
                 />
                 <div>
                   <Link
                     to={`/films/${review.film_id}`}
-                    className="text-lg font-semibold text-white hover:text-red-500 transition duration-300"
+                    className="text-lg font-semibold text-white hover:text-lime-300 transition duration-300"
                   >
                     {review.film_title}
                   </Link>
@@ -90,7 +90,7 @@ const UserReviews = ({ userId }: { userId: number }) => {
               {/* Кнопка удаления */}
               <button
                 onClick={() => handleDelete(review.id, review.film_id)}
-                className="absolute bottom-2 right-2 text-white hover:text-red-500 transition-transform transform hover:scale-110"
+                className="absolute bottom-2 right-2 text-white hover:text-lime-300 transition-transform transform hover:scale-110"
               >
                 <HiTrash size={20} />
               </button>
@@ -106,9 +106,9 @@ const UserReviews = ({ userId }: { userId: number }) => {
             <button
               key={page}
               onClick={() => handlePageChange(page)}
-              className={`px-2 py-1 rounded-full text-sm font-medium ${
+              className={`px-2 py-1  text-sm font-medium ${
                 currentPage === page
-                  ? "bg-red-500 text-white"
+                  ? "action-fill"
                   : "bg-gray-700 text-gray-300 hover:bg-gray-600"
               } transition duration-200`}
             >

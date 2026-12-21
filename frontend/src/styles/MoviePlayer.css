@@ -7,9 +7,9 @@
 .custom-range {
   -webkit-appearance: none;
   appearance: none;
-  background: linear-gradient(to right, #dc2626 var(--progress, 0%), #4b5563 0%);
+  background: linear-gradient(to right, #cbfa48 var(--progress, 0%), #4b5563 0%);
   height: 6px; /* Высота трека */
-  border-radius: 9999px;
+  border-radius: 0;
   outline: none;
   transition: background 0.2s ease;
   vertical-align: middle; /* Улучшаем выравнивание */
@@ -20,8 +20,8 @@
   appearance: none;
   width: 14px;
   height: 14px;
-  background: #dc2626;
-  border-radius: 50%;
+  background: #cbfa48;
+  border-radius: 0;
   cursor: pointer;
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s ease;
@@ -35,8 +35,8 @@
 .custom-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
-  background: #dc2626;
-  border-radius: 50%;
+  background: #cbfa48;
+  border-radius: 0;
   cursor: pointer;
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s ease;

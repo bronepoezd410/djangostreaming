@@ -26,20 +26,11 @@ const MoviesPage: React.FC = () => {
     if (params.toString() !== query.toString()) navigate(params);
   }
 
-  return (
-    
-    <div className="flex">
-      {/* Панель фильтров */}
-      <div className="w-1/4">
-        <MovieFilter filters={filters} onFilterChange={setFilters} />
-      </div>
-
-      {/* Список фильмов */}
-      <div className="w-3/4">
-        <MovieList key={location.key} entry={location.key} filters={filters} />
-      </div>
-    </div>
-  );
+  return <section id="catalog" className="wrap catalog">
+    <h2>Каталог фильмов</h2>
+    <MovieFilter filters={filters} onFilterChange={setFilters} />
+    <MovieList key={location.key} entry={location.key} filters={filters} />
+  </section>;
 };
 
 export default MoviesPage;

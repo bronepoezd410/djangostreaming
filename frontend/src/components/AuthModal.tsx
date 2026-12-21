@@ -8,6 +8,12 @@ interface AuthModalProps {
 }
 
 const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
+  useEffect(() => {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = overflow; };
+  }, []);
+
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -94,12 +100,24 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
 
   return (
     <>
-      <div className="fixed inset-0 bg-black bg-opacity-60 z-40" onClick={onClose}></div>
-      <div className="fixed inset-0 flex items-center justify-center z-50">
-        <div role="dialog" aria-modal="true" aria-label="Авторизация" className="relative bg-white p-8 rounded-2xl shadow-2xl w-96 animate-fadeIn scale-95 sm:scale-100 transition-all">
+
+      <div className="auth-shell fixed inset-0 flex z-50" onClick={event => {
+        if (event.target === event.currentTarget) onClose();
+      }} onKeyDown={event => { if (event.key === "Escape") onClose();
+        if (event.key !== "Tab") return;
+        const items = event.currentTarget.querySelectorAll<HTMLElement>("button:enabled,input:enabled,a[href]");
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && event.target === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && event.target === last) {
+          event.preventDefault();
+          first.focus();
+        } }}>
+        <div role="dialog" aria-modal="true" aria-label="Авторизация" className="auth-box">
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 text-gray-500 hover:text-gray-900 text-2xl"
+            aria-label="Закрыть" className="absolute top-3 right-3 text-gray-500 hover:text-gray-900 text-2xl"
           >
             ×
           </button>
@@ -107,7 +125,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
             {isLogin ? "Вход в аккаунт" : "Регистрация"}
           </h2>
           {errorMessage && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded-lg mb-4 text-sm text-center">
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 mb-4 text-sm text-center">
               {errorMessage}
             </div>
           )}
@@ -129,42 +147,42 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
           <form onSubmit={handleSubmit}>
             <input
               type="text"
-              placeholder="Имя пользователя"
+              autoFocus aria-label="Имя пользователя" placeholder="Имя пользователя"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-red-500 focus:outline-none text-gray-900"
+              className="w-full p-3 border border-gray-300 mb-3 focus:outline-none text-gray-900"
               required
             />
             {!isLogin && (
               <input
                 type="email"
-                placeholder="Email"
+                aria-label="Email" placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-red-500 focus:outline-none text-gray-900"
+                className="w-full p-3 border border-gray-300 mb-3 focus:outline-none text-gray-900"
                 required
               />
             )}
             <input
               type="password"
-              placeholder="Пароль"
+              aria-label="Пароль" placeholder="Пароль"
               value={password}
               onChange={(e) => { setStrength(null); setPassword(e.target.value); }}
-              className="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-red-500 focus:outline-none text-gray-900"
+              className="w-full p-3 border border-gray-300 mb-3 focus:outline-none text-gray-900"
               required
             />
             {!isLogin && (
               <>
                 <input
                   type="password"
-                  placeholder="Подтвердите пароль"
+                  aria-label="Подтвердите пароль" placeholder="Подтвердите пароль"
                   value={password2}
                   onChange={(e) => setPassword2(e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-red-500 focus:outline-none text-gray-900"
+                  className="w-full p-3 border border-gray-300 mb-3 focus:outline-none text-gray-900"
                   required
                 />
                 {passwordErrors.length > 0 && (
-                  <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded-lg mb-4 text-sm">
+                  <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 mb-4 text-sm">
                     <ul>
                       {passwordErrors.map((error, index) => (
                         <li key={index}>{error}</li>
@@ -201,7 +219,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-red-600 to-orange-500 hover:from-orange-600 hover:to-red-600 shadow-md transition-transform transform hover:scale-105"
+              className="w-full py-3 font-semibold text-white action-fill transition-transform transform hover:scale-105"
             >
               {isLogin ? "Войти" : "Зарегистрироваться"}
             </button>
@@ -210,7 +228,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
             <button
               onClick={() => { setIsLogin(!isLogin); setErrorMessage(""); setRecaptchaStatus(""); setStrength(null); }}
               disabled={busy}
-              className="text-red-600 hover:text-orange-500 font-medium transition-colors"
+              className="text-lime-300 hover:text-white font-medium transition-colors"
             >
               {isLogin ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти"}
             </button>

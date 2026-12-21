@@ -61,10 +61,10 @@ const RatingForm = ({ filmId, existingRating, onSaved }: RatingFormProps) => {
   return (
     <div className="w-full mx-auto">
       {isAuthenticated ? (
-        <div className="bg-gray-800 rounded-xl shadow-md overflow-hidden">
+        <div className="bg-gray-800 overflow-hidden">
           {/* Заголовок с кнопкой разворачивания */}
           <div
-            className="flex justify-between items-center p-4 cursor-pointer bg-gradient-to-r from-red-500 to-orange-500 rounded-t-xl"
+            className="flex justify-between items-center p-4 cursor-pointer action-fill"
             role="button" tabIndex={0} aria-expanded={isExpanded}
             onKeyDown={event => {
               if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleForm(); }
@@ -127,7 +127,7 @@ const RatingForm = ({ filmId, existingRating, onSaved }: RatingFormProps) => {
                 <textarea
                   aria-label="Текст отзыва" value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  className="w-full p-4 border border-gray-600 rounded-xl bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500 shadow-md"
+                  className="w-full p-4 border border-gray-600 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500"
                   rows={4}
                   placeholder="Ваш комментарий..."
                   required
@@ -139,14 +139,14 @@ const RatingForm = ({ filmId, existingRating, onSaved }: RatingFormProps) => {
                 <button
                   type="button"
                   onClick={handleEditClick}
-                  className="w-full py-3 bg-white text-red-600 rounded-xl font-semibold shadow-lg hover:bg-red-100 transition duration-300"
+                  className="w-full py-3 bg-white text-red-600 font-semibold hover:bg-red-100 transition duration-300"
                 >
                   Редактирование
                 </button>
               ) : (
                 <button
                   type="submit" disabled={saving} aria-label={existingRating ? "Сохранить изменения" : "Отправить отзыв"}
-                  className="w-full py-3 bg-white text-red-600 rounded-xl font-semibold shadow-lg hover:bg-red-100 transition duration-300"
+                  className="w-full py-3 bg-white text-red-600 font-semibold hover:bg-red-100 transition duration-300"
                 >
                   {existingRating ? "Сохранить изменения" : "Отправить"}
                 </button>

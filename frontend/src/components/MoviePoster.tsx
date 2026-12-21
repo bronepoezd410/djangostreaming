@@ -13,7 +13,7 @@ const MoviePoster: React.FC<MoviePosterProps> = ({ image, title }) => {
     <img
       src={imageUrl}
       alt={title}
-      className="w-full rounded-lg shadow-lg mb-4 object-cover"
+      className="w-full mb-4 object-cover"
     />
   );
 };

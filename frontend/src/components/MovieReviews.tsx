@@ -34,20 +34,20 @@ const MovieReviews: React.FC<MovieReviewsProps> = ({ reviews }) => {
           {currentReviews.map((review) => (
             <div
               key={review.id}
-              className={`relative p-4 rounded-xl shadow-md transition-all duration-300 bg-gradient-to-r from-gray-800 to-gray-900 hover:shadow-lg ${
-                review.user_id === currentUserId ? "border-2 border-red-500" : "border border-gray-700"
+              className={`relative p-4 review-tile ${
+                review.user_id === currentUserId ? "border-2 border-gray-700" : "border border-gray-700"
               }`}
             >
               {/* Рейтинг в углу */}
               <div className="absolute right-2 top-2 text-yellow-400 font-semibold text-sm">
-                ⭐ {review.rating}
+                ★ {review.rating}
               </div>
               {/* Аватар и имя */}
               <div className="flex items-center mb-2">
                 <img
                   src={review.avatar || `${API_ORIGIN}/media/avatars/default.png`}
                   alt="Аватар"
-                  className="w-10 h-10 rounded-full object-cover border-2 border-gray-600 mr-3"
+                  className="w-10 h-10 object-cover border-2 border-gray-600 mr-3"
                 />
                 <p className="text-white font-medium text-base">{review.username}</p>
               </div>
@@ -71,9 +71,9 @@ const MovieReviews: React.FC<MovieReviewsProps> = ({ reviews }) => {
             <button
               key={page}
               onClick={() => handlePageChange(page)}
-              className={`px-2 py-1 rounded-full text-sm font-medium ${
+              className={`px-2 py-1  text-sm font-medium ${
                 currentPage === page
-                  ? "bg-red-500 text-white"
+                  ? "action-fill"
                   : "bg-gray-700 text-gray-300 hover:bg-gray-600"
               } transition duration-200`}
             >

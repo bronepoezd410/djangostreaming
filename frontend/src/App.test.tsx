@@ -7,10 +7,13 @@ import App from "./App";
 jest.mock("axios", () => ({ get: jest.fn() }));
 jest.mock("./config", () => ({ API_ORIGIN: "http://localhost:8000", SITE_KEY: "" }));
 
-test("guest can open login and receives a clear message without captcha configuration", async () => {
+beforeEach(() => {
   (axios.get as jest.Mock).mockImplementation((url: string) => Promise.resolve({
     data: url.endsWith("/genres/") ? [] : { count: 0, results: [], next: null },
   }));
+});
+
+test("guest can open login and receives a clear message without captcha configuration", async () => {
   render(<MemoryRouter><App /></MemoryRouter>);
   fireEvent.click(screen.getByRole("button", { name: "Войти" }));
   const password = await screen.findByPlaceholderText("Пароль");
@@ -69,4 +72,23 @@ test("a shared search restores filters, Enter applies and Escape clears only the
   expect(get.mock.calls[get.mock.calls.length - 1][1].params).toMatchObject({
     genres: "Drama", duration__lte: 90, search: undefined,
   });
+});
+
+test("dialog returns keyboard focus to login and restores scrolling", async () => {
+  render(<MemoryRouter><App /></MemoryRouter>);
+  const trigger = screen.getByRole("button", { name: "Войти" });
+  fireEvent.click(trigger);
+  const input = await screen.findByPlaceholderText("Имя пользователя");
+  expect(input).toHaveFocus();
+  expect(document.body.style.overflow).toBe("hidden");
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(trigger).toHaveFocus();
+  expect(document.body.style.overflow).toBe("");
+});
+
+test("unknown routes provide a path back to the catalog", async () => {
+  render(<MemoryRouter initialEntries={["/missing"]}><App /></MemoryRouter>);
+  expect(await screen.findByRole("heading", { name: "Страница не найдена" })).toBeVisible();
+  expect(screen.getByText("Перейти в каталог")).toHaveAttribute("href", "/#catalog");
 });
