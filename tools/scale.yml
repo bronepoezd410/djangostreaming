@@ -1,0 +1,11 @@
+services:
+  db:
+    environment:
+      MYSQL_DATABASE: streamkipu_benchmark
+    volumes:
+      - type: tmpfs
+        target: /var/lib/mysql
+  backend:
+    image: streamkipu-backend
+    environment:
+      MYSQL_DATABASE: streamkipu_benchmark

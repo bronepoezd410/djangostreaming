@@ -1,4 +1,7 @@
 """Read paths shared by the catalog, film details and reviews."""
+from django.core.paginator import Paginator
+from django.db import connection
+from django.utils.functional import cached_property
 from django.db.models import Avg, Count, Exists, F, OuterRef, Prefetch, Subquery
 from rest_framework import serializers
 from rest_framework.pagination import PageNumberPagination
@@ -6,7 +9,16 @@ from rest_framework.pagination import PageNumberPagination
 from .models import Film, FilmGenre, Rating
 
 
+class FilmPaginator(Paginator):
+    @cached_property
+    def count(self):
+        # Sorting by votes adds a GROUP BY; the page count needs only filters.
+        source = getattr(self.object_list, "count_source", None)
+        return source.count() if source is not None else super().count
+
+
 class FilmPagination(PageNumberPagination):
+    django_paginator_class = FilmPaginator
     page_size_query_param = "page_size"
     max_page_size = 100
 
@@ -81,6 +93,13 @@ def catalog_queryset(params, *, compact=False, detail=False):
         films = films.prefetch_related(Prefetch("rating_set", queryset=reviews, to_attr="catalog_reviews"))
     sort = params.get("ordering", "id")
     if sort == "-popularity":
+        if connection.features.allows_group_by_selected_pks:
+            # Genre filters use EXISTS, so each rating contributes exactly once.
+            ranked = films.annotate(avg_rating=Avg("rating_set__rating")).alias(
+                votes=Count("rating_set__rating")
+            ).order_by("-votes", "-avg_rating", "pk")
+            ranked.count_source = films
+            return ranked
         votes = (Rating.objects.filter(film_id=OuterRef("pk")).order_by()
                  .values("film_id").annotate(total=Count("pk")).values("total"))
         return films.alias(votes=Subquery(votes)).order_by(
