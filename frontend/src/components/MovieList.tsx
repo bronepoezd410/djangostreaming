@@ -1,10 +1,27 @@
 import { API_ORIGIN } from "../config";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { FilmCard, Filters, loadFilms } from "../services/catalog";
 import { Link } from 'react-router-dom'; // Импортируем Link
 import MovieCard from './MovieCard';
 
-const MovieList = ({ filters }: { filters: Filters }) => {
+// Keep only scroll coordinates and page counts, never stale film data.
+const positions = new Map<string, { page: number; top: number }>();
+
+const MovieList = ({ filters, entry }: { filters: Filters; entry: string }) => {
+  const restore = useRef(positions.get(entry));
+  const loaded = useRef(0);
+  useLayoutEffect(() => {
+    const remember = () => {
+      if (!loaded.current || restore.current) return;
+      positions.set(entry, { page: loaded.current, top: window.scrollY });
+      if (positions.size > 40) positions.delete(positions.keys().next().value as string);
+    };
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", remember);
+      remember();
+    };
+  }, [entry]);
   const [movies, setMovies] = useState<FilmCard[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -19,16 +36,31 @@ const MovieList = ({ filters }: { filters: Filters }) => {
     setFailed(false);
     loadFilms(filters, page).then(({ count, next, results }) => {
       if (!active) return;
+      loaded.current = page;
       setTotal(count);
       setMore(Boolean(next));
-      setMovies(previous => page === 1 ? results : [...previous, ...results]);
+      setMovies(previous => {
+        if (page === 1) return results;
+        const ids = new Set(previous.map(movie => movie.id));
+        return [...previous, ...results.filter(movie => !ids.has(movie.id))];
+      });
+      if (next && restore.current && page < restore.current.page) setPage(page + 1);
+      else setLoading(false);
     }).catch(() => {
-      if (active) setFailed(true);
-    }).finally(() => {
-      if (active) setLoading(false);
+      if (active) {
+        setFailed(true);
+        setLoading(false);
+      }
     });
     return () => { active = false; };
   }, [filters, page, attempt]);
+
+  useLayoutEffect(() => {
+    if (!loading && !failed && restore.current) {
+      document.documentElement.scrollTop = restore.current.top;
+      restore.current = undefined;
+    }
+  }, [loading, failed]);
 
   return (
     <div className="p-6">

@@ -46,3 +46,27 @@ test("catalog shares its first request, loads more and resets filters", async ()
   expect(await screen.findByText(/Показать ещё/)).toBeInTheDocument();
   expect(mockGet.mock.calls[mockGet.mock.calls.length - 1][1].params.duration__lte).toBeUndefined();
 });
+
+test("a shared search restores filters, Enter applies and Escape clears only the title", async () => {
+  const get = axios.get as jest.Mock;
+  get.mockImplementation((url: string) => Promise.resolve({
+    data: url.endsWith("/genres/") ? [{ id: 1, name: "Drama" }] :
+      { count: 0, results: [], next: null },
+  }));
+  render(<MemoryRouter initialEntries={["/?genre=Drama&minutes=90&q=Test"]}><App /></MemoryRouter>);
+  expect(await screen.findByLabelText("Drama")).toBeChecked();
+  const search = screen.getByLabelText("Поиск по названию");
+  expect(search).toHaveValue("Test");
+  fireEvent.change(search, { target: { value: "  Solaris " } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  expect(await screen.findByText("Фильмы не найдены")).toBeInTheDocument();
+  expect(get.mock.calls[get.mock.calls.length - 1][1].params).toMatchObject({
+    genres: "Drama", duration__lte: 90, search: "Solaris",
+  });
+  fireEvent.keyDown(search, { key: "Escape" });
+  expect(await screen.findByText("Фильмы не найдены")).toBeInTheDocument();
+  expect(search).toHaveValue("");
+  expect(get.mock.calls[get.mock.calls.length - 1][1].params).toMatchObject({
+    genres: "Drama", duration__lte: 90, search: undefined,
+  });
+});

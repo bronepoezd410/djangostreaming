@@ -1,21 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { API_ORIGIN } from "../config";
+import { playback, formatTime } from "../services/playback";
 import { activeToken } from "../services/auth";
 import { PlayIcon, PauseIcon, SpeakerWaveIcon, SpeakerXMarkIcon, ArrowsPointingOutIcon } from '@heroicons/react/24/solid';
 import '../styles/MoviePlayer.css';
 
 interface MoviePlayerProps {
+  filmId: number;
+  viewer: number | null;
   videoUrl: string;
-  onError?: (error: string) => void;
 }
 
-const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
+const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) => {
+  const preferences = React.useMemo(() => playback(viewer, filmId), [viewer, filmId]);
+  const [attempt, retry] = useState(0);
   const playerRef = useRef<HTMLVideoElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.8);
-  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(preferences.volume);
+  const [muted, setMuted] = useState(preferences.muted);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [watermarkText, setWatermarkText] = useState('Free User');
@@ -26,6 +30,9 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
   useEffect(() => {
     const controller = new AbortController();
     setReadyUrl("");
+    setPlaying(false);
+    setDuration(0);
+    setProgress(0);
     setMessage("");
     const start = async () => {
       if (new URL(videoUrl).origin !== new URL(API_ORIGIN).origin) {
@@ -45,7 +52,10 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
         return;
       }
       const mark = response.headers.get("X-Watermark-Text");
-      if (!mark) throw new Error("Не удалось получить водяной знак.");
+      if (!mark?.trim()) {
+        setMessage("Не удалось получить водяной знак.");
+        return;
+      }
       const film = new URL(videoUrl).pathname.split("/")[3];
       setWatermarkText(`${mark}f${film}`);
       setReadyUrl(videoUrl);
@@ -58,7 +68,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
       if (!controller.signal.aborted) setMessage("Не удалось подключиться к видеосервису.");
     }).finally(() => window.clearTimeout(timer));
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [videoUrl]);
+  }, [videoUrl, attempt]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -86,10 +96,37 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
     }
   }, [watermarkText, readyUrl]);
 
-  const formatTime = (seconds: number) => {
-    const minutes = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+  useEffect(() => {
+    const video = playerRef.current;
+    if (!video || !readyUrl) return;
+    let last = Date.now();
+    const save = () => {
+      if (video.readyState >= 1) preferences.save(video.currentTime, video.duration);
+      last = Date.now();
+    };
+    const checkpoint = () => { if (Date.now() - last >= 5000) save(); };
+    video.addEventListener("timeupdate", checkpoint);
+    video.addEventListener("seeked", save);
+    video.addEventListener("pause", save);
+    window.addEventListener("pagehide", save);
+    return () => {
+      save();
+      video.removeEventListener("timeupdate", checkpoint);
+      video.removeEventListener("seeked", save);
+      video.removeEventListener("pause", save);
+      window.removeEventListener("pagehide", save);
+    };
+  }, [preferences, readyUrl]);
+
+  const toggleSound = React.useCallback(() => {
+    if (!volume) setVolume(0.8);
+    setMuted(volume > 0 && !muted);
+  }, [volume, muted]);
+
+  const fullscreen = () => {
+    const action = document.fullscreenElement
+      ? document.exitFullscreen?.() : wrapperRef.current?.requestFullscreen?.();
+    action?.catch(() => undefined);
   };
 
   const togglePlayback = () => {
@@ -103,22 +140,40 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
   useEffect(() => {
     if (!readyUrl) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat || event.defaultPrevented) return;
+      const video = playerRef.current;
+      if (!video || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+          event.isComposing || document.querySelector('[role="dialog"]')) return;
       if (event.target instanceof HTMLElement &&
-        event.target.closest("input,textarea,button,select,a,[contenteditable],[role=button]")) return;
+        event.target.closest("input,textarea,select,a,[contenteditable],[role=button]")) return;
+      if (event.code === "Space" && event.target instanceof Element && event.target.closest("button")) return;
+      switch (event.code) {
+        case "KeyK": case "Space": if (!event.repeat) togglePlayback(); break;
+        case "KeyM": if (!event.repeat) toggleSound(); break;
+        case "KeyF": if (!event.repeat) fullscreen(); break;
+        case "KeyJ": case "KeyL": case "ArrowLeft": case "ArrowRight": {
+          if (!Number.isFinite(video.duration)) return;
+          const step = event.code.startsWith("Arrow") ? 5 : 10;
+          const backward = event.code === "KeyJ" || event.code === "ArrowLeft";
+          video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + (backward ? -step : step)));
+          break;
+        }
+        default: return;
+      }
       event.preventDefault();
-      togglePlayback();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [readyUrl]);
+  }, [readyUrl, toggleSound]);
 
   useEffect(() => {
+    preferences.sound(volume, muted);
     if (playerRef.current) playerRef.current.volume = volume;
-  }, [volume, readyUrl]);
+  }, [volume, muted, preferences, readyUrl]);
 
   if (message || readyUrl !== videoUrl) {
-    return <p role="status" className="p-6 text-center text-gray-300">{message || "Подготовка видео…"}</p>;
+    return <p role="status" className="p-6 text-center text-gray-300">{message || "Подготовка видео…"}
+      {message && <button className="ml-4" onClick={() => retry(n => n + 1)}>Повторить</button>}
+    </p>;
   }
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -143,16 +198,24 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
           playsInline
           preload="metadata"
           muted={muted}
+          onClick={togglePlayback}
+          onLoadedMetadata={({ currentTarget }) => {
+            const start = preferences.resume(currentTarget.duration);
+            if (start) currentTarget.currentTime = start;
+          }}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
+          onEnded={({ currentTarget }) => { setPlaying(false); preferences.save(0, currentTarget.duration); }}
           onDurationChange={({ currentTarget }) => {
             if (Number.isFinite(currentTarget.duration)) setDuration(currentTarget.duration);
           }}
           onTimeUpdate={({ currentTarget }) => {
             if (currentTarget.duration > 0) setProgress(currentTarget.currentTime / currentTarget.duration * 100);
           }}
-          onError={() => onError?.("Не удалось воспроизвести видео.")}
+          onError={() => {
+            setMessage("Не удалось воспроизвести видео.");
+            setReadyUrl("");
+          }}
         />
         <canvas
           ref={canvasRef}
@@ -182,8 +245,8 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
           </div>
           <div className="flex items-center">
             <button
-              aria-label={muted ? "Включить звук" : "Отключить звук"}
-              onClick={() => { if (!volume) setVolume(0.8); setMuted(volume > 0 && !muted); }}
+              aria-label={muted || !volume ? "Включить звук" : "Отключить звук"}
+              onClick={toggleSound}
               className="p-2 hover:text-red-600 transition-colors"
             >
               {muted || volume === 0 ? <SpeakerXMarkIcon className="w-6 h-6" /> : <SpeakerWaveIcon className="w-6 h-6" />}
@@ -205,11 +268,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
           </div>
           <button
             aria-label="Полноэкранный режим"
-            onClick={() => {
-              const action = document.fullscreenElement
-                ? document.exitFullscreen?.() : wrapperRef.current?.requestFullscreen?.();
-              action?.catch(() => undefined);
-            }}
+            onClick={fullscreen}
             className="p-2 hover:text-red-600 transition-colors"
           >
             <ArrowsPointingOutIcon className="w-6 h-6" />

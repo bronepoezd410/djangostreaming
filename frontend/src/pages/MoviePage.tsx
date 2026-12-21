@@ -23,9 +23,9 @@ function FilmPage({ id }: { id: number }) {
   const [comments, setComments] = useState<FilmComment[]>([]);
   const [failed, setFailed] = useState(false);
   const [commentError, setCommentError] = useState(false);
-  const [error, setError] = useState("");
 
   useEffect(() => {
+    document.documentElement.scrollTop = 0;
     const controller = new AbortController();
     const { signal } = controller;
     api.film(id, signal).then(result => {
@@ -72,15 +72,16 @@ function FilmPage({ id }: { id: number }) {
                 />
               </div>
             </div>
-            {movie.video_url && !error ? (
+            {movie.video_url ? (
               <MoviePlayer
                 key={viewer ?? "guest"}
+                filmId={movie.id}
+                viewer={viewer}
                 videoUrl={movie.video_url}
-                onError={setError}
               />
             ) : (
               <div className="relative w-full max-w-5xl mx-auto mt-10 rounded-xl overflow-hidden shadow-2xl bg-gray-900 p-4 text-center text-red-500">
-                {error || "Видео недоступно"}
+                Видео недоступно
               </div>
             )}
           </div>

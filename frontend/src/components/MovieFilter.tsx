@@ -3,15 +3,22 @@ import React, { useState, useEffect } from "react";
 import { Filters, initialFilters } from "../services/catalog";
 
 interface FilterProps {
+  filters: Filters;
   onFilterChange: (filters: Filters) => void;
 }
 
-const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
+const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
-  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [duration, setDuration] = useState<number>(initialFilters.duration);
-  const [search, setSearch] = useState<string>("");
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(filters.genre);
+  const [duration, setDuration] = useState(filters.duration);
+  const [search, setSearch] = useState(filters.search);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedGenres(filters.genre);
+    setDuration(filters.duration);
+    setSearch(filters.search);
+  }, [filters]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,6 +62,15 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
           placeholder="Введите название фильма"
           aria-label="Поиск по названию"
           value={search}
+          maxLength={200}
+          onKeyDown={event => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Enter") handleFilterChange();
+            if (event.key === "Escape") {
+              setSearch("");
+              onFilterChange({ ...filters, search: "" });
+            }
+          }}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
