@@ -2,6 +2,7 @@ import { API_ORIGIN } from "../config";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { refreshToken } from "../services/auth";
 import AuthModal from "./AuthModal";
 
 const Navbar = () => {
@@ -20,19 +21,37 @@ const Navbar = () => {
           setIsAuthenticated(true);
           setUsername(storedUsername || "");
         })
-        .catch(() => {
-          handleLogout(); // Токен истек, выходим
+        .catch((error) => {
+          if (error.response?.status === 401 && token === localStorage.getItem("access")) {
+            refreshToken().then((access) => {
+              if (access) window.location.reload();
+            }).catch((failure) => {
+              if (failure.response?.status === 401 && token === localStorage.getItem("access")) {
+                handleLogout();
+              }
+            });
+          }
         });
     }
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const refresh = localStorage.getItem("refresh");
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
     localStorage.removeItem("username");
 
     setIsAuthenticated(false);
     setUsername("");
+    try {
+      await axios.post(
+        `${API_ORIGIN}/api/token/logout/`,
+        refresh ? { refresh } : { browser_session: true },
+        { timeout: 4000, withCredentials: true }
+      );
+    } catch {
+      // Local logout must also work if the API is offline.
+    }
     window.location.href = "/";
   };
 

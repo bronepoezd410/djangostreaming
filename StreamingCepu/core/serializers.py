@@ -1,45 +1,20 @@
 from rest_framework import serializers
-from .models import User, Film, Genre, Comment, WatchHistory, Rating, FilmGenre
+from .models import Film, Genre, Comment, WatchHistory, Rating, FilmGenre
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import User
 import re
 from django.utils import timezone
-from .models import UserProfile
 from django.db.models import Avg  
-import logging
-logger = logging.getLogger(__name__)  
 import bleach
 
-class ProfileSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = UserProfile
-        fields = ['username', 'first_name', 'last_name', 'email', 'avatar']
 
 class UserSerializer(serializers.ModelSerializer):
-    avatar = serializers.ImageField(source="profile.avatar", required=False)
+    avatar = serializers.ImageField(source="profile.avatar", read_only=True)
     class Meta:
         model = User
+        read_only_fields = ["id", "date_joined", "is_active", "last_login"]
         fields = ['id', 'username', 'first_name', 'last_name', 'email', 'date_joined', 'is_active', 'last_login', 'avatar']
-    def update(self, instance, validated_data):
-        profile_data = validated_data.pop('profile', {})
-        avatar = profile_data.get('avatar', None)
-        # Обновляем основные данные пользователя
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
 
-        # Обновляем пароль, если передан
-        password = validated_data.get('password', None)
-        if password:
-            instance.set_password(password)
-
-        # Обновляем или создаем профиль пользователя
-        profile, _ = UserProfile.objects.get_or_create(user=instance)
-        if avatar:
-            profile.avatar = avatar
-            profile.save()
-
-        instance.save()
-        return instance
 
 class RatingSerializer(serializers.ModelSerializer):
     user_id = serializers.IntegerField(read_only=True)
@@ -110,7 +85,9 @@ class FilmSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Film
-        fields = '__all__'
+        fields = ["id", "title", "description", "release_date", "duration", "image",
+                  "genres", "reviews", "average_rating", "video_url", "video"]
+        extra_kwargs = {"video": {"write_only": True, "required": False}}
 
     def get_average_rating(self, obj):
         avg = obj.rating_set.aggregate(Avg('rating'))['rating__avg']
@@ -120,10 +97,6 @@ class FilmSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         if request:
             url = request.build_absolute_uri(f'/api/films/{obj.id}/video/')
-            token = request.META.get('HTTP_AUTHORIZATION', '').replace('Bearer ', '')
-            if token:
-                url += f'?token={token}'
-            # logger.info(f"Сгенерирован video_url для film_id={obj.id}: {url}")
             return url
         return None
 
@@ -141,7 +114,7 @@ class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
         fields = ['id', 'user', 'username', 'avatar', 'film', 'text', 'created_at']
-        read_only_fields = ['id', 'created_at', 'username', 'avatar']
+        read_only_fields = ['id', 'created_at', 'username', 'avatar', 'user', 'film']
 
     def validate_text(self, value):
         # Очищаем HTML-теги, разрешая только безопасные
@@ -159,7 +132,8 @@ class CommentSerializer(serializers.ModelSerializer):
 class WatchHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = WatchHistory
-        fields = '__all__'
+        fields = ["id", "user", "film", "watched_at"]
+        read_only_fields = ["user", "watched_at"]
 
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=True)
@@ -169,24 +143,6 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['username', 'email', 'password', 'password2']
-
-    def validate(self, data):
-        if data['password'] != data['password2']:
-            raise serializers.ValidationError({"password": "Пароли не совпадают."})
-        return data
-
-    def create(self, validated_data):
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            email=validated_data['email'],
-            password=validated_data['password']
-        )
-        return user
-
-    class Meta:
-        model = User
-        fields = ['username', 'email', 'password', 'password2']
-        extra_kwargs = {'password': {'write_only': True}}
 
     def validate_username(self, value):
         if not re.match(r'^[a-zA-Z0-9.@+-]+$', value):

@@ -1,19 +1,16 @@
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-from django.conf.urls.static import static
-from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
+from core.playback import public_image, stream_video
+from rest_framework_simplejwt.views import TokenVerifyView
+from core.sessions import LogoutView, RefreshView
 from rest_framework.routers import DefaultRouter
-from core import views  
 from core.views import (
     CustomTokenObtainPairView, register, CommentCreateView, CommentListView,
     CommentUpdateDeleteView, RatingListCreateView, RatingUpdateView, RatingDeleteView,
-    UserProfileView, UserAvatarUpdateView, UserReviewsView, FilmViewSet, GenreViewSet, WatchHistoryViewSet, stream_video
+    UserProfileView, UserAvatarUpdateView, UserReviewsView, FilmViewSet, GenreViewSet, WatchHistoryViewSet
 )
 
-from axes.handlers.proxy import AxesProxyHandler
-from django.urls import path
-from core.models import Film  
 from core.views import csp_report
 
 
@@ -28,7 +25,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Токены
     path('api/token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/token/refresh/', RefreshView.as_view(), name='token_refresh'),
+    path('api/token/logout/', LogoutView.as_view(), name='token_logout'),
     path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     
     path('api/register/', register, name='register'),
@@ -59,4 +57,4 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns.append(path("media/<path:path>", public_image))

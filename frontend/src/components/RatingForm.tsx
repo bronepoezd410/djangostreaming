@@ -25,7 +25,6 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
       return;
     }
 
-    console.log("Получение существующих отзывов...");
     try {
       const response = await axios.get(`${API_ORIGIN}/films/${filmId}/ratings/`, {
         headers: {
@@ -36,13 +35,10 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
       const decodedToken = jwtDecode(token) as { user_id: number };
       const currentUserId = decodedToken.user_id;
 
-      console.log("Текущий user_id из токена:", currentUserId);
-      console.log("Ответ от API:", response.data);
 
       const userRating = response.data.find((rating: any) => rating.user_id === currentUserId);
 
       if (userRating) {
-        console.log("Найденный отзыв пользователя:", userRating);
         setExistingRating({
           id: userRating.id,
           rating: Number(userRating.rating),
@@ -52,20 +48,17 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
         setComment(userRating.comment);
         setIsEditing(false);
       } else {
-        console.log("Отзыв для текущего пользователя не найден.");
         setExistingRating(null);
       }
     } catch (error) {
-      console.error("Ошибка при получении отзыва:", error);
+      console.error("Ошибка при получении отзыва:");
     }
   };
 
   useEffect(() => {
     if (isAuthenticated) {
-      console.log("Пользователь авторизован, загружаем отзыв...");
       fetchRating();
     } else {
-      console.log("Пользователь не авторизован.");
     }
   }, [filmId, isAuthenticated, token]);
 
@@ -79,7 +72,6 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
 
     try {
       const decodedToken = jwtDecode(token) as { user_id: number };
-      console.log("Декодированный токен:", decodedToken);
       const userId = decodedToken.user_id;
 
       const method = existingRating ? "put" : "post";
@@ -93,7 +85,6 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
         comment: comment,
         user: userId,
       };
-      console.log("Отправка запроса на создание/обновление отзыва:", { method, url, data });
 
       await axios[method](url, data, {
         headers: {
@@ -102,7 +93,6 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
         },
       });
 
-      console.log("Отзыв успешно отправлен!");
       setSuccess(true);
 
       setTimeout(() => {
@@ -119,13 +109,12 @@ const RatingForm: React.FC<RatingFormProps> = ({ filmId }) => {
       setTimeout(() => setSuccess(false), 3000);
     } catch (error) {
       setError("Произошла ошибка при отправке оценки.");
-      console.error("Ошибка при отправке отзыва:", error);
+      console.error("Ошибка при отправке отзыва:");
     }
   };
 
   const handleEditClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    console.log("Редактируем отзыв...");
     setIsEditing(true);
     setIsExpanded(true);
   };

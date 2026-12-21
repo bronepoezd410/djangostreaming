@@ -17,9 +17,11 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 CORS_ALLOW_ALL_ORIGINS = False  # Отключаем доступ для всех источников
+CORS_ALLOW_CREDENTIALS = True
+CORS_EXPOSE_HEADERS = ["X-Watermark-Text", "Content-Range", "Accept-Ranges"]
 CORS_ALLOWED_ORIGINS = [
     FRONTEND_ORIGIN,
-    "http://frontend:3000",
+
 ]
 
 
@@ -35,6 +37,7 @@ INSTALLED_APPS = [
     'rest_framework', 
     'core',  
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     "rest_framework.authtoken",
     "StreamingCepu",
     'django_filters',
@@ -45,6 +48,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'csp.middleware.CSPMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'corsheaders.middleware.CorsMiddleware',  
@@ -77,14 +81,14 @@ WSGI_APPLICATION = 'StreamingCepu.wsgi.application'
 
 AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',  
-    'axes.backends.AxesBackend', 
+
     'django.contrib.auth.backends.ModelBackend',  
 ]
 AXES_ENABLED = True
 AXES_FAILURE_LIMIT = 5 
 AXES_COOLOFF_TIME = 1  
 AXES_RESET_ON_SUCCESS = True
-AXES_VERBOSE = True
+AXES_VERBOSE = False
 AXES_LOCKOUT_CALLABLE = 'core.views.lockout_response'
 AXES_USERNAME_FORM_FIELD = 'username'  
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]  
@@ -140,7 +144,7 @@ DATABASES = {
 
 
 
-CONTENT_SECURITY_POLICY = {
+CONTENT_SECURITY_POLICY_REPORT_ONLY = {
     'DIRECTIVES': {
         'default-src': ["'self'"],
         'script-src': [
@@ -160,10 +164,9 @@ CONTENT_SECURITY_POLICY = {
             API_ORIGIN,
             FRONTEND_ORIGIN,
         ],
-        'report-uri': '/csp-report/',
+        'report-uri': ['/csp-report/'],
     }
 }
-CONTENT_SECURITY_POLICY_REPORT_ONLY = True  # Тестируем без блокировки
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -196,6 +199,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',      
         'rest_framework.authentication.SessionAuthentication',  # для совместимости с Axes  

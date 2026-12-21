@@ -16,7 +16,6 @@ const MovieRatingForm: React.FC<MovieRatingFormProps> = ({ filmId }) => {
     axios
       .post(`${API_ORIGIN}/api/films/${filmId}/ratings/`, { rating, comment })
       .then((response) => {
-        console.log('Отзыв успешно отправлен', response.data);
         setRating(0);
         setComment('');
       })

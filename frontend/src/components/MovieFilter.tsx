@@ -21,7 +21,6 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
     axios
       .get(`${API_ORIGIN}/api/genres/`)
       .then((response) => {
-        console.log("Genres response:", response.data);
         if (Array.isArray(response.data)) {
           setGenres(response.data);
         } else {
@@ -31,7 +30,7 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
         }
       })
       .catch((error) => {
-        console.error("Ошибка при получении жанров:", error);
+        console.error("Ошибка при получении жанров:");
         setError("Не удалось загрузить жанры");
       });
   }, []);

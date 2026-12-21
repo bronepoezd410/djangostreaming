@@ -58,7 +58,6 @@ const MoviePage = () => {
       })
       .then((response) => {
         const movieData = response.data;
-        console.log("video_url из API:", movieData.video_url);
         setMovie({
           ...movieData,
           reviews: movieData.reviews.map((review: any) => ({
@@ -74,7 +73,7 @@ const MoviePage = () => {
         setLoading(false);
       })
       .catch((error) => {
-        console.error("Ошибка загрузки фильма:", error);
+        console.error("Ошибка загрузки фильма:");
         setError("Не удалось загрузить фильм.");
         setLoading(false);
       });
@@ -87,7 +86,7 @@ const MoviePage = () => {
         setComments(response.data);
       })
       .catch((error) => {
-        console.error("Ошибка комментариев:", error);
+        console.error("Ошибка комментариев:");
       });
   }, [id]);
 

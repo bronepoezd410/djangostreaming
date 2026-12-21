@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { API_ORIGIN } from "../config";
 import ReactPlayer from 'react-player';
 import { PlayIcon, PauseIcon, SpeakerWaveIcon, SpeakerXMarkIcon, ArrowsPointingOutIcon } from '@heroicons/react/24/solid';
 import '../styles/MoviePlayer.css';
@@ -18,55 +19,43 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
   const [duration, setDuration] = useState(0);
   const [watermarkText, setWatermarkText] = useState('Free User');
 
+  const [readyUrl, setReadyUrl] = useState("");
+  const [message, setMessage] = useState("");
+
   useEffect(() => {
-    console.log('HEAD запрос для:', videoUrl);
-    let fallbackWatermark = 'fu';
-
-    // Извлечь user_id из токена
-    const tokenMatch = videoUrl.match(/token=([^&]+)/);
-    let userId: string | null = null;
-    if (tokenMatch) {
-      const token = tokenMatch[1];
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        if (payload.user_id) {
-          userId = payload.user_id;
-          console.log('Извлечён user_id из токена:', userId);
-        }
-      } catch (e) {
-        console.error('Ошибка декодирования токена:', e);
+    const controller = new AbortController();
+    setReadyUrl("");
+    setMessage("");
+    const start = async () => {
+      if (new URL(videoUrl).origin !== new URL(API_ORIGIN).origin) {
+        throw new Error("Недопустимый источник видео.");
       }
-    }
-
-    // Извлечь film_id из videoUrl (например, films/4/video)
-    const filmIdMatch = videoUrl.match(/films\/(\d+)\/video/);
-    const filmId = filmIdMatch ? filmIdMatch[1] : 'Unknown';
-    console.log('Извлечён film_id из URL:', filmId);
-
-    // Установить fallbackWatermark
-    fallbackWatermark = userId ? `u${userId}f${filmId}` : `fuf${filmId}`;
-
-    fetch(videoUrl, { method: 'HEAD' })
-      .then((response) => {
-        const headers: Record<string, string> = {};
-        response.headers.forEach((value, key) => {
-          headers[key] = value;
-        });
-        console.log('HEAD ответ:', response.status, headers);
-        if (response.ok) {
-          const text = response.headers.get('X-Watermark-Text') || fallbackWatermark;
-          console.log('Установлен водяной знак:', text);
-          setWatermarkText(text);
-        } else {
-          console.warn('HEAD запрос не удался:', response.status);
-          setWatermarkText(fallbackWatermark);
-        }
-      })
-      .catch((err) => {
-        console.error('Ошибка HEAD:', err);
-        setWatermarkText(fallbackWatermark);
+      const access = localStorage.getItem("access");
+      const response = await fetch(videoUrl, {
+        method: "HEAD",
+        credentials: "include",
+        redirect: "error",
+        signal: controller.signal,
+        headers: access ? { Authorization: `Bearer ${access}` } : {},
       });
+      if (controller.signal.aborted) return;
+      if (!response.ok) {
+        setMessage(response.status === 404 ? "Видео пока недоступно." : "Не удалось открыть видео.");
+        return;
+      }
+      const mark = response.headers.get("X-Watermark-Text");
+      if (!mark) throw new Error("Не удалось получить водяной знак.");
+      const film = new URL(videoUrl).pathname.split("/")[3];
+      setWatermarkText(`${mark}f${film}`);
+      setReadyUrl(videoUrl);
+    };
+    start().catch(() => {
+      if (!controller.signal.aborted) setMessage("Не удалось подключиться к видеосервису.");
+    });
+    return () => controller.abort();
+  }, [videoUrl]);
 
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');
@@ -82,13 +71,13 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
         };
         drawWatermark();
         const interval = setInterval(() => {
-          canvas.style.top = `${Math.random() * 80 + 10}%`;
-          canvas.style.left = `${Math.random() * 80 + 10}%`;
+          canvas.style.top = `${Math.random() * 70 + 5}%`;
+          canvas.style.left = `${Math.random() * Math.max(0, (canvas.parentElement?.clientWidth || 0) - 300)}px`;
         }, 5000);
         return () => clearInterval(interval);
       }
     }
-  }, [watermarkText, videoUrl]);
+  }, [watermarkText, readyUrl]);
 
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -103,7 +92,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
         activeElement instanceof HTMLInputElement || 
         activeElement instanceof HTMLTextAreaElement;
 
-      if (e.code === 'Space' && !isInputFocused) {
+      if (readyUrl && e.code === 'Space' && !isInputFocused) {
         e.preventDefault();
         setPlaying((prev) => !prev);
       }
@@ -111,7 +100,11 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, []);
+  }, [readyUrl]);
+
+  if (message || readyUrl !== videoUrl) {
+    return <p role="status" className="p-6 text-center text-gray-300">{message || "Подготовка видео…"}</p>;
+  }
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newProgress = parseFloat(e.target.value);
@@ -134,11 +127,11 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, onError }) => {
           volume={volume}
           muted={muted}
           controls={false}
-          light={true}
+          config={{ file: { forceVideo: true, attributes: { crossOrigin: "use-credentials", preload: "metadata" } } }}
           onProgress={(state) => setProgress(state.played * 100)}
           onDuration={(dur) => setDuration(dur)}
           onError={(e) => {
-            console.error("Ошибка воспроизведения:", e);
+            console.error("Ошибка воспроизведения:");
             if (onError) onError("Не удалось воспроизвести видео.");
           }}
           className="react-player aspect-video"

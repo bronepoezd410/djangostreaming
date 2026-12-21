@@ -31,7 +31,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
       const decodedToken = jwtDecode(token) as { user_id: number };
       return decodedToken.user_id;
     } catch (err) {
-      console.error("Ошибка декодирования токена:", err);
+      console.error("Ошибка декодирования токена:");
       return null;
     }
   };
@@ -41,29 +41,12 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
     e.preventDefault();
     if (!isAuthenticated) {
       setError("Войдите, чтобы оставить комментарий.");
-      console.log("Токен отсутствует в localStorage");
       return;
     }
 
-    let userId: number;
-    try {
-      const decodedToken = jwtDecode(token) as { user_id: number };
-      userId = decodedToken.user_id;
-      console.log("Декодированный user_id из токена:", userId);
-    } catch (err) {
-      console.error("Ошибка декодирования токена:", err);
-      setError("Неверный токен авторизации");
-      return;
-    }
-
-    const data = {
-      text: newComment,
-      film: filmId,
-      user: userId,
-    };
+    const data = { text: newComment };
 
     try {
-      console.log("Отправляемые данные:", data);
       const response = await axios.post(
         `${API_ORIGIN}/api/films/${filmId}/comments/`,
         data,
@@ -74,12 +57,11 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
           },
         }
       );
-      console.log("Ответ от сервера:", response.data);
       setComments((prevComments) => [response.data, ...prevComments]);
       setNewComment("");
       setError(null);
     } catch (err: any) {
-      console.error("Ошибка при добавлении комментария:", err);
+      console.error("Ошибка при добавлении комментария:");
       if (err.response) {
         setError(`Не удалось добавить комментарий: ${err.response.data.detail || "Неизвестная ошибка"}`);
       } else {
@@ -95,17 +77,15 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
     }
 
     try {
-      console.log(`Удаление комментария с ID: ${commentId}`);
       await axios.delete(`${API_ORIGIN}/api/films/${filmId}/comments/${commentId}/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("Комментарий успешно удалён");
       setComments((prevComments) => prevComments.filter((comment) => comment.id !== commentId));
       setError(null);
     } catch (err: any) {
-      console.error("Ошибка при удалении комментария:", err);
+      console.error("Ошибка при удалении комментария:");
       if (err.response) {
         setError(`Не удалось удалить комментарий: ${err.response.data.detail || "Неизвестная ошибка"}`);
       } else {

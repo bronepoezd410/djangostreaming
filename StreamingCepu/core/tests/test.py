@@ -21,7 +21,7 @@ class TestAuthentication(APITestCase):
         self.client = APIClient()
         self.user = User.objects.create_user(username='testuser', email='test@example.com', password='testpassword123')
         self.token = RefreshToken.for_user(self.user)
-        self.recaptcha_response = {'success': True, 'score': 0.9}
+        self.recaptcha_response = {'success': True, 'score': 0.9, 'action': 'login', 'hostname': 'localhost'}
 
     @patch('requests.post')
     def test_token_obtain_with_recaptcha(self, mock_post):
@@ -84,7 +84,7 @@ class TestAuthentication(APITestCase):
     @patch('requests.post')
     def test_register_with_recaptcha(self, mock_post):
         """Проверка регистрации с reCAPTCHA"""
-        mock_post.return_value.json.return_value = self.recaptcha_response
+        mock_post.return_value.json.return_value = dict(self.recaptcha_response, action='register')
         url = reverse('register')
         data = {
             'username': 'newuser',
@@ -103,7 +103,7 @@ class TestAuthentication(APITestCase):
     def test_axes_lockout(self, mock_post):
         """Проверка блокировки после 5 неудачных попыток входа"""
         AccessAttempt.objects.all().delete()
-        mock_post.return_value.json.return_value = {'success': True, 'score': 0.9}
+        mock_post.return_value.json.return_value = {'success': True, 'score': 0.9, 'action': 'login', 'hostname': 'localhost'}
         url = reverse('token_obtain_pair')
         data = {
             'username': 'testuser',
@@ -115,6 +115,8 @@ class TestAuthentication(APITestCase):
             expected_status = status.HTTP_401_UNAUTHORIZED if i < 4 else status.HTTP_403_FORBIDDEN
             assert response.status_code == expected_status, f"Attempt {i+1} returned {response.status_code}"
         assert AccessAttempt.objects.filter(username='testuser').exists()
+        data['password'] = 'testpassword123'
+        assert self.client.post(url, data).status_code == 403
 
 @pytest.mark.django_db
 class TestAPI(APITestCase):
@@ -196,8 +198,8 @@ class TestStreaming(APITestCase):
 
     def test_stream_video_with_valid_token(self):
         """Проверка стриминга видео с валидным токеном"""
-        url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': settings.FRONTEND_ORIGIN}
+        url = reverse('stream_video', kwargs={'video_id': self.film.id})
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.token.access_token}', 'HTTP_REFERER': settings.FRONTEND_ORIGIN}
         response = self.client.get(url, **headers)
         assert response.status_code == status.HTTP_200_OK
         assert response['Content-Type'] == 'video/mp4'
@@ -205,8 +207,8 @@ class TestStreaming(APITestCase):
 
     def test_stream_video_invalid_referer(self):
         """Проверка запрета стриминга с неверным Referer"""
-        url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': 'http://malicious.com'}
+        url = reverse('stream_video', kwargs={'video_id': self.film.id})
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.token.access_token}', 'HTTP_REFERER': 'http://malicious.com'}
         response = self.client.get(url, **headers)
         assert response.status_code == status.HTTP_403_FORBIDDEN
         response_data = response.json()
@@ -215,8 +217,8 @@ class TestStreaming(APITestCase):
     def test_stream_video_nonexistent_file(self):
         """Проверка обработки несуществующего видеофайла"""
         os.remove(self.video_path)
-        url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': settings.FRONTEND_ORIGIN}
+        url = reverse('stream_video', kwargs={'video_id': self.film.id})
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.token.access_token}', 'HTTP_REFERER': settings.FRONTEND_ORIGIN}
         response = self.client.get(url, **headers)
         assert response.status_code == status.HTTP_404_NOT_FOUND
         response_data = response.json()
@@ -224,8 +226,8 @@ class TestStreaming(APITestCase):
 
     def test_stream_video_head_request(self):
         """Проверка HEAD-запроса для стриминга"""
-        url = reverse('stream_video', kwargs={'video_id': self.film.id}) + f'?token={self.token.access_token}'
-        headers = {'HTTP_REFERER': settings.FRONTEND_ORIGIN}
+        url = reverse('stream_video', kwargs={'video_id': self.film.id})
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.token.access_token}', 'HTTP_REFERER': settings.FRONTEND_ORIGIN}
         response = self.client.head(url, **headers)
         assert response.status_code == status.HTTP_200_OK
         assert response['X-Watermark-Text'] == f'u{self.user.id}'
@@ -268,7 +270,7 @@ class TestSecurity(APITestCase):
         with patch('logging.Logger.warning') as mock_logger:
             url = reverse('csp_report')
             data = {'csp-report': {'document-uri': 'http://localhost', 'violated-directive': 'script-src'}}
-            response = self.client.post(url, data, content_type='application/json')
+            response = self.client.post(url, data, format='json')
             assert response.status_code == status.HTTP_200_OK
             mock_logger.assert_called()
             assert 'CSP нарушение' in str(mock_logger.call_args)

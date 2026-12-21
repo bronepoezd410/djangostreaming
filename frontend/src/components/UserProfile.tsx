@@ -81,7 +81,6 @@ const UserProfile: React.FC = () => {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      console.log("Выбран файл:", file);
       handleAvatarUpload(file);
     }
   };
@@ -98,7 +97,6 @@ const UserProfile: React.FC = () => {
         headers: { "Content-Type": "multipart/form-data", Authorization: `Bearer ${token}` },
       });
 
-      console.log("Ответ сервера:", response.data);
       setUser((prevUser) => (prevUser ? { ...prevUser, avatar: response.data.avatar } : null));
     } catch {
       setError("Ошибка при загрузке аватара.");
@@ -110,11 +108,11 @@ const UserProfile: React.FC = () => {
     if (!token) return setError("Пользователь не аутентифицирован");
 
     try {
-      await axios.delete(`${API_ORIGIN}/api/profile/avatar/`, {
+      const result = await axios.delete(`${API_ORIGIN}/api/profile/avatar/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      setUser((prevUser) => (prevUser ? { ...prevUser, avatar: "avatar-placeholder.png" } : null));
+      setUser((prevUser) => (prevUser ? { ...prevUser, avatar: result.data.avatar } : null));
     } catch {
       setError("Ошибка при удалении аватара.");
     }

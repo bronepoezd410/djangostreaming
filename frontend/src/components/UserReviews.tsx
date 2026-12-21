@@ -32,30 +32,26 @@ const UserReviews: React.FC = () => {
       const decodedToken = jwtDecode(token) as { user_id: number };
       const userId = decodedToken.user_id;
 
-      console.log("Запрос отзывов для пользователя:", userId);
       axios
         .get(`${API_ORIGIN}/api/user/${userId}/reviews/`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((response) => {
-          console.log("Ответ от сервера:", response.data);
           setReviews(response.data);
         })
         .catch((error) => {
-          console.error("Ошибка при загрузке отзывов:", error);
+          console.error("Ошибка при загрузке отзывов:");
           setError("Ошибка при загрузке отзывов.");
         });
     } catch (error) {
-      console.error("Ошибка при декодировании токена:", error);
+      console.error("Ошибка при декодировании токена:");
       setError("Ошибка при декодировании токена.");
     }
   }, []);
 
   const handleDelete = async (reviewId: number, filmId: number) => {
-    console.log("Попытка удаления отзыва:", { reviewId, filmId });
 
     if (!window.confirm("Вы уверены, что хотите удалить этот отзыв?")) {
-      console.log("Удаление отменено пользователем.");
       return;
     }
 
@@ -66,15 +62,13 @@ const UserReviews: React.FC = () => {
     }
 
     try {
-      console.log("Отправка запроса на удаление отзыва...");
       await axios.delete(`${API_ORIGIN}/films/${filmId}/ratings/${reviewId}/delete/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      console.log("Отзыв успешно удален.");
       setReviews((prevReviews) => prevReviews.filter((review) => review.id !== reviewId));
     } catch (error) {
-      console.error("Ошибка при удалении отзыва:", error);
+      console.error("Ошибка при удалении отзыва:");
       setError("Ошибка при удалении отзыва.");
     }
   };
