@@ -66,3 +66,4 @@ mysql-volume-backup.tar.gz
 *.temp
 
 compose.local.yaml
+StreamKipu-users.csv

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_ORIGIN, SITE_KEY } from "../config";
+import { API_ORIGIN, SITE_KEY, LOCAL_DEMO } from "../config";
 
 import { accessToken, identity, storeAccess, clearSession } from "./session";
 
@@ -15,16 +15,20 @@ declare global {
   }
 }
 
+function captchaToken(action: string) {
+  if (!window.grecaptcha || !SITE_KEY) throw new Error("reCAPTCHA недоступна.");
+  return new Promise<string>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("reCAPTCHA timeout")), 15000);
+    window.grecaptcha.ready(() => {
+      Promise.resolve().then(() => window.grecaptcha.execute(SITE_KEY, { action }))
+        .then(resolve, reject).finally(() => window.clearTimeout(timer));
+    });
+  });
+}
+
 async function authenticate(action: "login" | "register", fields: Record<string, string>) {
   try {
-    if (!window.grecaptcha || !SITE_KEY) throw new Error("reCAPTCHA недоступна.");
-    const token = await new Promise<string>((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new Error("reCAPTCHA timeout")), 15000);
-      window.grecaptcha.ready(() => {
-        Promise.resolve().then(() => window.grecaptcha.execute(SITE_KEY, { action }))
-          .then(resolve, reject).finally(() => window.clearTimeout(timer));
-      });
-    });
+    const token = LOCAL_DEMO ? undefined : await captchaToken(action);
     const path = action === "login" ? "token/" : "register/";
     const { data } = await axios.post(API_URL + path, {
       ...fields, recaptcha_token: token, browser_session: true,

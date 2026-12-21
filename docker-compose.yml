@@ -22,6 +22,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:?}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+      LOCAL_DEMO: ${LOCAL_DEMO:-0}
       FRONTEND_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
       API_ORIGIN: http://localhost:${BACKEND_PORT:-8000}
       RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY:-}
@@ -45,6 +46,7 @@ services:
   frontend:
     build: ./frontend
     environment:
+      REACT_APP_LOCAL_DEMO: ${LOCAL_DEMO:-0}
       REACT_APP_API_URL: http://localhost:${BACKEND_PORT:-8000}
       REACT_APP_RECAPTCHA_SITE_KEY: ${RECAPTCHA_PUBLIC_KEY:-}
       WDS_SOCKET_PORT: ${FRONTEND_PORT:-3000}

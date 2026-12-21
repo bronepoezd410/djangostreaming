@@ -13,6 +13,11 @@ FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000").rstrip("
 API_ORIGIN = os.getenv("API_ORIGIN", "http://localhost:8000").rstrip("/")
 
 DEBUG = True
+LOCAL_DEMO = (
+    os.getenv("LOCAL_DEMO") == "1"
+    and FRONTEND_ORIGIN.startswith("http://localhost:")
+    and API_ORIGIN.startswith("http://localhost:")
+)
 
 ALLOWED_HOSTS = []
 

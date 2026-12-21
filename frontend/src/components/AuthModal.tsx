@@ -1,4 +1,4 @@
-import { SITE_KEY } from "../config";
+import { SITE_KEY, LOCAL_DEMO } from "../config";
 import React, { useState, useEffect } from "react";
 import { login, register } from "../services/auth";
 
@@ -34,7 +34,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
   }
 
   useEffect(() => {
-    if (!SITE_KEY || document.getElementById("recaptcha-v3-script")) return;
+    if (LOCAL_DEMO || !SITE_KEY || document.getElementById("recaptcha-v3-script")) return;
     const script = document.createElement("script");
     script.id = "recaptcha-v3-script";
     script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(SITE_KEY)}`;
@@ -65,7 +65,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!SITE_KEY || !window.grecaptcha) {
+    if (!LOCAL_DEMO && (!SITE_KEY || !window.grecaptcha)) {
       setErrorMessage("Проверка reCAPTCHA недоступна. Проверьте настройки и подключение.");
       return;
     }

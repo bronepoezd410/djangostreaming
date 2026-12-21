@@ -74,10 +74,15 @@ def stream_video(request, video_id):
             return JsonResponse({"error": "Откройте фильм заново."}, status=403)
 
     film = get_object_or_404(Film.objects.only("id", "video"), id=video_id)
-    if not film.video:
+    root = (Path(settings.MEDIA_ROOT) / "films/videos").resolve()
+    path = Path(film.video.path).resolve() if film.video else None
+    if path and not path.is_relative_to(root):
         raise Http404
-    path = Path(film.video.path).resolve()
-    if not path.is_relative_to((Path(settings.MEDIA_ROOT) / "films/videos").resolve()) or not path.is_file():
+    if settings.DEBUG and settings.LOCAL_DEMO and (not path or not path.is_file()):
+        path = (root / "streamkipu-demo.mp4").resolve()
+    if path is None:
+        raise Http404
+    if not path.is_relative_to(root) or not path.is_file():
         return JsonResponse({"error": "Видеофайл не найден"}, status=404)
     size = path.stat().st_size
     header = request.headers.get("Range") if request.method == "GET" else None

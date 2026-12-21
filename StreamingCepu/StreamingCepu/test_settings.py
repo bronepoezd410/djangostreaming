@@ -7,3 +7,4 @@ _test_media = TemporaryDirectory()
 MEDIA_ROOT = _test_media.name
 
 RECAPTCHA_PRIVATE_KEY = "test-only"
+LOCAL_DEMO = False

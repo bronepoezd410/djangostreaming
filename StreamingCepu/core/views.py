@@ -55,6 +55,8 @@ class CatalogPermission(BasePermission):
 def captcha_score(request, action):
     if request.data.get("browser_session") is True:
         check_origin(request)
+        if settings.DEBUG and settings.LOCAL_DEMO:
+            return None
     token = request.data.get("recaptcha_token")
     if not token:
         raise ValidationError({"error": "Пожалуйста, пройдите проверку reCAPTCHA"})
