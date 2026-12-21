@@ -77,6 +77,7 @@ def start(args, restoring=False):
         if not USERS.exists():
             create_users()
         compose("exec", "-T", "backend", "python", "manage.py", "seed_demo", input=USERS.read_bytes())
+        compose("exec", "-T", "backend", "python", "manage.py", "import_catalog", "--apply")
         pending.unlink()
     compose("exec", "-T", "backend", "python", "manage.py", "migrate", "--check")
     url = "http://localhost:" + config("FRONTEND_PORT")

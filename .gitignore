@@ -70,3 +70,4 @@ StreamKipu-users.csv
 .demo-pending
 *.skbackup
 *.skbackup.partial
+.catalog-cache/

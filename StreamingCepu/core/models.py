@@ -94,3 +94,38 @@ class Rating(models.Model):
     comment = models.TextField(default='')  # Пустая строка по умолчанию
     def __str__(self):
         return f"Оценка {self.rating} для фильма {self.film.title} от {self.user}"
+
+
+class Country(models.Model):
+    qid = models.CharField(max_length=32, unique=True)
+    name = models.CharField(max_length=255)
+
+
+class Person(models.Model):
+    qid = models.CharField(max_length=32, unique=True)
+    name = models.CharField(max_length=255)
+
+
+class FilmMetadata(models.Model):
+    film = models.OneToOneField(Film, on_delete=models.CASCADE, related_name="metadata")
+    qid = models.CharField(max_length=32, unique=True)
+    kind = models.CharField(max_length=16, choices=[("film", "Film"), ("series", "Series")])
+    original_title = models.TextField(blank=True)
+    wiki_title = models.CharField(max_length=255)
+    wiki_revision = models.PositiveBigIntegerField()
+    source_genres = models.JSONField(default=list)
+    countries = models.ManyToManyField(Country)
+    people = models.ManyToManyField(Person, through="Credit")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class Credit(models.Model):
+    metadata = models.ForeignKey(FilmMetadata, on_delete=models.CASCADE)
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    role = models.CharField(max_length=16, choices=[
+        ("director", "Director"), ("actor", "Actor"), ("voice", "Voice actor"),
+    ])
+    position = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["metadata", "person", "role"], name="catalog_credit_unique")]
