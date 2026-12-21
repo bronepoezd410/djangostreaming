@@ -72,7 +72,15 @@ class Comment(models.Model):
 
 
 class WatchHistory(models.Model):
+    position = models.PositiveIntegerField(default=0)
+    duration = models.PositiveIntegerField(default=0)
+    revision = models.PositiveIntegerField(default=0)
+
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "film"], name="history_owner_film"),
+            models.CheckConstraint(condition=models.Q(position__lte=models.F("duration")), name="history_bounds"),
+        ]
         indexes = [models.Index(fields=["user", "watched_at", "id"], name="history_user_time")]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)  # Связь с моделью пользователя
@@ -85,6 +93,10 @@ class WatchHistory(models.Model):
 
 class Rating(models.Model):
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "film"], name="rating_owner_film"),
+            models.CheckConstraint(condition=models.Q(rating__range=(1, 10)), name="rating_bounds"),
+        ]
         indexes = [models.Index(fields=["film", "rating"], name="rating_film_score")]
 
     rating = models.DecimalField(max_digits=4, decimal_places=2)

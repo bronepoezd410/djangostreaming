@@ -20,7 +20,8 @@ class CatalogTests(APITestCase):
                 cls.target = film
                 film.genres.add(cls.second)
                 for value in (8, 9):
-                    Rating.objects.create(film=film, user=cls.user, rating=value)
+                    author = cls.user if value == 8 else User.objects.create_user("second")
+                    Rating.objects.create(film=film, user=author, rating=value)
                     Comment.objects.create(film=film, user=cls.user, text="Good")
             elif i < 10:
                 Rating.objects.create(film=film, user=cls.user, rating=9)

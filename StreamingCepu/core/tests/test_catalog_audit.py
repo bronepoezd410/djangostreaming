@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
+from django.db import IntegrityError, transaction
 
 from core.models import Film, Genre, Rating
 
@@ -28,17 +29,21 @@ class CatalogAuditTests(TestCase):
     def test_strict_mode_reports_before_failing_and_preserves_rows(self):
         film = self.film(duration=0, description="   ")
         user = User.objects.create_user("test")
-        for score in [0, 5, 11]:
-            Rating.objects.create(user=user, film=film, rating=score)
+        Rating.objects.create(user=user, film=film, rating=5)
+        for score in [0, 11]:
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                Rating.objects.create(user=User.objects.create_user(str(score)), film=film, rating=score)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Rating.objects.create(user=user, film=film, rating=7)
         stream = StringIO()
         with self.assertRaises(CommandError):
             call_command("audit_catalog", strict=True, stdout=stream)
         report = json.loads(stream.getvalue())
         self.assertEqual(report["nonpositive_duration"], 1)
         self.assertEqual(report["empty_descriptions"], 1)
-        self.assertEqual(report["multiple_rating_pairs"], 1)
-        self.assertEqual(report["ratings_outside_1_10"], 2)
-        self.assertEqual(Rating.objects.count(), 3)
+        self.assertEqual(report["multiple_rating_pairs"], 0)
+        self.assertEqual(report["ratings_outside_1_10"], 0)
+        self.assertEqual(Rating.objects.count(), 1)
 
     def test_empty_catalog(self):
         with self.assertRaises(CommandError):

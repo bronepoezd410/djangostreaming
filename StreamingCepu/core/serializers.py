@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework import serializers
 from .models import Film, Genre, Comment, WatchHistory, Rating, FilmGenre
 from .catalog import film_reviews
@@ -18,6 +19,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RatingSerializer(serializers.ModelSerializer):
+    rating = serializers.DecimalField(max_digits=4, decimal_places=2, min_value=Decimal(1), max_value=Decimal(10))
     user_id = serializers.IntegerField(read_only=True)
     username = serializers.CharField(source="user.username", read_only=True)
     avatar = serializers.SerializerMethodField()
@@ -49,11 +51,13 @@ class RatingSerializer(serializers.ModelSerializer):
         except Film.DoesNotExist:
             raise serializers.ValidationError("Фильм с указанным ID не существует")
 
-        rating = Rating.objects.create(
+        rating, created = Rating.objects.get_or_create(
             film=film,
             user=request.user,
-            **validated_data
+            defaults=validated_data,
         )
+        if not created:
+            raise serializers.ValidationError({"rating": "Оценка уже есть. Обновите страницу и измените отзыв."})
         return rating
 
     def update(self, instance, validated_data):
@@ -153,10 +157,24 @@ class CommentSerializer(serializers.ModelSerializer):
         return None
 
 class WatchHistorySerializer(serializers.ModelSerializer):
+    title = serializers.CharField(source="film.title", read_only=True)
     class Meta:
         model = WatchHistory
-        fields = ["id", "user", "film", "watched_at"]
-        read_only_fields = ["user", "watched_at"]
+        fields = ["id", "user", "film", "title", "watched_at", "position", "duration", "revision"]
+        read_only_fields = ["user", "watched_at", "position", "duration", "revision"]
+        validators = []
+
+
+class ProgressInput(serializers.Serializer):
+    position = serializers.IntegerField(min_value=0, max_value=86400)
+    duration = serializers.IntegerField(min_value=1, max_value=86400)
+    revision = serializers.IntegerField(min_value=0, max_value=2147483646)
+
+    def validate(self, data):
+        if data["position"] > data["duration"]:
+            raise serializers.ValidationError("Позиция превышает длительность видео.")
+        return data
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=True)

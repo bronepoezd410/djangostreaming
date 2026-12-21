@@ -168,6 +168,32 @@ class AccessTests(APITestCase):
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.put(f"{endpoint}{rating.pk}/", {"rating": "6.00"}).status_code, 403)
 
+    def test_progress_sync(self):
+        url = f"/api/watch-history/progress/{self.film.pk}/"
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.client.force_authenticate(self.owner)
+        payload = dict(position=23, duration=60, revision=0)
+        self.assertEqual(self.client.put(url, dict(payload, position=61)).status_code, 400)
+        self.assertEqual(self.client.put(url, payload).data["revision"], 1)
+        self.assertEqual(self.client.put(url, payload).status_code, 409)
+        self.assertEqual(self.client.get(url).data["position"], 23)
+        self.assertEqual(self.client.put(url, dict(payload, revision=1, position=60)).status_code, 200)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(url).data["position"], 0)
+        self.assertEqual(WatchHistory.objects.count(), 1)
+
+    def test_preferences_and_limits(self):
+        from core.models import Genre
+        self.film.genres.add(Genre.objects.create(name="Drama"))
+        url = f"/films/{self.film.pk}/ratings/"
+        self.client.force_authenticate(self.owner)
+        for score, expected in [(0, 400), (11, 400), (10, 201), (5, 400)]:
+            self.assertEqual(self.client.post(url, {"rating": score}).status_code, expected)
+        prefs = "/api/watch-history/preferences/"
+        self.assertEqual(self.client.get(prefs).data[0]["mean"], 10)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(prefs).data, [])
+
     def test_catalog_images_and_cors(self):
         r = self.client.options(self.url, HTTP_ORIGIN=settings.FRONTEND_ORIGIN,
                                 HTTP_ACCESS_CONTROL_REQUEST_METHOD="HEAD",

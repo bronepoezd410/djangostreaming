@@ -44,8 +44,9 @@ export interface Profile extends ProfileFields { avatar: string | null }
 
 export const timeout = 15000;
 
-async function request<T>(method: "get" | "post" | "put" | "delete", path: string, data?: unknown, signal?: AbortSignal) {
+export async function request<T>(method: "get" | "post" | "put" | "delete", path: string, data?: unknown, signal?: AbortSignal, owner?: number) {
   const token = await activeToken();
+  if (owner !== undefined && identity(token)?.id !== owner) throw new Error("Сессия изменена");
   if (!token) throw new Error("Войдите в аккаунт.");
   const send = (access: string) => axios.request<T>({
     method, url: API_ORIGIN + path, data, signal, timeout,

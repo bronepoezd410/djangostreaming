@@ -5,6 +5,7 @@ import MoviePage from "./MoviePage";
 import ProfilePage from "./ProfilePage";
 
 jest.mock("../services/api", () => ({
+  request: async () => [],
   api: {
     film: jest.fn(), comments: jest.fn(), comment: jest.fn(), deleteComment: jest.fn(),
     saveReview: jest.fn(), profile: jest.fn(), updateProfile: jest.fn(), reviews: jest.fn(),

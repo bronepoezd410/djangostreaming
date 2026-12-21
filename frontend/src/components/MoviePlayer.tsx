@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { API_ORIGIN } from "../config";
 import { playback, formatTime } from "../services/playback";
 import { activeToken } from "../services/auth";
+import { openProgress } from "../services/progress";
 import { PlayIcon, PauseIcon, SpeakerWaveIcon, SpeakerXMarkIcon, ArrowsPointingOutIcon } from '@heroicons/react/24/solid';
 import '../styles/MoviePlayer.css';
 
@@ -15,6 +16,8 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
   const preferences = React.useMemo(() => playback(viewer, filmId), [viewer, filmId]);
   const [attempt, retry] = useState(0);
   const playerRef = useRef<HTMLVideoElement>(null);
+  const remote = useRef<Awaited<ReturnType<typeof openProgress>> | null>(null);
+  const started = useRef(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -39,6 +42,13 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
         throw new Error("Недопустимый источник видео.");
       }
       const access = await activeToken();
+      const sync = new AbortController();
+      const deadline = window.setTimeout(() => sync.abort(), 2500);
+      const point = viewer === null ? null : await openProgress(viewer, filmId, sync.signal).catch(() => null);
+      window.clearTimeout(deadline);
+      if (controller.signal.aborted) return;
+      remote.current = point;
+      started.current = false;
       const response = await fetch(videoUrl, {
         method: "HEAD",
         credentials: "include",
@@ -68,7 +78,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
       if (!controller.signal.aborted) setMessage("Не удалось подключиться к видеосервису.");
     }).finally(() => window.clearTimeout(timer));
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [videoUrl, attempt]);
+  }, [videoUrl, attempt, viewer, filmId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -101,7 +111,10 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
     if (!video || !readyUrl) return;
     let last = Date.now();
     const save = () => {
-      if (video.readyState >= 1) preferences.save(video.currentTime, video.duration);
+      if (video.readyState >= 1 && started.current) {
+        preferences.save(video.currentTime, video.duration);
+        remote.current?.save(video.currentTime, video.duration);
+      }
       last = Date.now();
     };
     const checkpoint = () => { if (Date.now() - last >= 5000) save(); };
@@ -200,12 +213,16 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ videoUrl, filmId, viewer }) =
           muted={muted}
           onClick={togglePlayback}
           onLoadedMetadata={({ currentTarget }) => {
-            const start = preferences.resume(currentTarget.duration);
+            const start = remote.current?.resume(currentTarget.duration) ?? preferences.resume(currentTarget.duration);
             if (start) currentTarget.currentTime = start;
           }}
-          onPlay={() => setPlaying(true)}
+          onPlay={() => { started.current = true; setPlaying(true); }}
           onPause={() => setPlaying(false)}
-          onEnded={({ currentTarget }) => { setPlaying(false); preferences.save(0, currentTarget.duration); }}
+          onEnded={({ currentTarget }) => {
+            setPlaying(false);
+            preferences.save(0, currentTarget.duration);
+            remote.current?.save(currentTarget.duration, currentTarget.duration);
+          }}
           onDurationChange={({ currentTarget }) => {
             if (Number.isFinite(currentTarget.duration)) setDuration(currentTarget.duration);
           }}

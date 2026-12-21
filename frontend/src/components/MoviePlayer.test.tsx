@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import MoviePlayer from "./MoviePlayer";
+jest.mock("../services/api", () => ({ request: async () => ({ position: 0, duration: 0, revision: 0 }) }));
 
 jest.mock("../config", () => ({ API_ORIGIN: "http://localhost:8000" }));
 jest.mock("../services/auth", () => ({ activeToken: async () => "test-access" }));

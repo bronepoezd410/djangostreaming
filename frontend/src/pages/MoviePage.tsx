@@ -81,7 +81,7 @@ function FilmPage({ id }: { id: number }) {
             <div id="watch">
             {movie.video_url ? (
               <MoviePlayer
-                key={viewer ?? "guest"}
+                key={movie.id + ":" + (viewer ?? "guest")}
                 filmId={movie.id}
                 viewer={viewer}
                 videoUrl={movie.video_url}

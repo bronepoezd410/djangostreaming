@@ -8,6 +8,10 @@ from axes.handlers.proxy import AxesProxyHandler
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Avg, Count
+from django.utils import timezone
+from rest_framework.decorators import action
+from .serializers import ProgressInput
 from .catalog import FilmQuery, FilmPagination, catalog_queryset, review_queryset
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -344,7 +348,45 @@ class WatchHistoryViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by("-watched_at", "-pk")
+        return (self.queryset.filter(user=self.request.user).select_related("film")
+                .defer("film__video", "film__video_path_encrypted", "film__description")
+                .order_by("-watched_at", "-pk"))
 
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    def create(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        row, created = WatchHistory.objects.get_or_create(
+            user=request.user, film=serializer.validated_data["film"])
+        return Response(self.get_serializer(row).data, status=201 if created else 200)
+
+    def update(self, request, *args, **kwargs):
+        row = self.get_object()
+        if str(request.data.get("film", row.film_id)) != str(row.film_id):
+            raise ValidationError("Нельзя менять фильм в истории.")
+        return Response(self.get_serializer(row).data)
+
+    @action(detail=False)
+    def preferences(self, request):
+        genres = (Genre.objects.filter(film__rating_set__user=request.user)
+                  .values("id", "name").annotate(votes=Count("film"), mean=Avg("film__rating_set__rating"))
+                  .order_by("-mean", "-votes", "id"))
+        return Response(list(genres))
+
+    @action(detail=False, methods=["get", "put"], url_path=r"progress/(?P<film_id>[0-9]+)")
+    @transaction.atomic
+    def progress(self, request, film_id):
+        film = get_object_or_404(Film.objects.only("pk"), pk=film_id)
+        rows = self.get_queryset().filter(film=film)
+        if request.method == "GET":
+            row = rows.first()
+            return Response(self.get_serializer(row).data if row else {"revision": 0, "position": 0, "duration": 0})
+        form = ProgressInput(data=request.data)
+        form.is_valid(raise_exception=True)
+        values = form.validated_data
+        version = values.pop("revision")
+        if version == 0:
+            WatchHistory.objects.get_or_create(user=request.user, film=film)
+        if not rows.order_by().filter(revision=version).update(
+                **values, revision=version + 1, watched_at=timezone.now()):
+            return Response({"detail": "Позиция уже изменена."}, status=409)
+        return Response(self.get_serializer(rows.get()).data)
