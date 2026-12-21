@@ -20,6 +20,11 @@ type ApiReview = Omit<Review, "rating"> & { rating: string | number };
 const review = (data: ApiReview): Review => ({ ...data, rating: Number(data.rating) });
 
 export interface Film extends FilmCard {
+  guides?: {
+    title: string;
+    description: string;
+    items: { qid: string; url: string; duration: number; title: string; reason: string }[];
+  }[];
   synopsis?: string;
   atmosphere?: string[];
   tags?: string[];

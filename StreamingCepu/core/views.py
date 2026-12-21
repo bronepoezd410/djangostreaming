@@ -191,6 +191,19 @@ class UserReviewsView(APIView):
         
 
 class FilmViewSet(viewsets.ModelViewSet):
+    def retrieve(self, request, *args, **kwargs):
+        from .knowledge import guides_for
+
+        film = self.get_object()
+        data = self.get_serializer(film).data
+        if film.catalog_qid:
+            data["guides"] = [
+                dict(title=g["title"], description=g["description"],
+                     items=[i for i in g["items"] if i["qid"] != film.catalog_qid])
+                for g in guides_for(film.catalog_qid)
+            ]
+        return Response(data)
+
     permission_classes = [CatalogPermission]
     queryset = Film.objects.all()
     serializer_class = FilmSerializer

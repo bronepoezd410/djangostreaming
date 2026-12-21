@@ -25,11 +25,25 @@ class KnowledgeTests(TestCase):
             self.assertGreater(len(row["synopsis"]), 100)
             self.assertNotIn("video", row)
             self.assertNotIn("reviews", row)
-        for corpus, size in (("films", 150), ("help", 12)):
+        for corpus, size in (("films", 150), ("help", 22), ("guides", 32)):
             output = StringIO()
             call_command("export_knowledge", corpus, stdout=output)
             rows = [json.loads(line) for line in output.getvalue().splitlines()]
             self.assertEqual(len({r["id"] for r in rows}), size)
+
+    def test_guides_cover_live_catalog(self):
+        from core.knowledge import guides_for
+        with self.assertNumQueries(1):
+            guides = guides_for()
+        items = [i for g in guides for i in g["items"]]
+        self.assertEqual(len(items), 155)
+        self.assertEqual(len({i["qid"] for i in items}), 150)
+        detail = self.client.get("/api/films/4/").json()
+        links = [i["url"] for g in detail["guides"] for i in g["items"]]
+        self.assertNotIn("/films/4", links)
+        self.assertIn("/films/34", links)
+        Film.objects.filter(pk=34).delete()
+        self.assertFalse(any(i["url"] == "/films/34" for g in guides_for() for i in g["items"]))
 
     def test_posters_and_override(self):
         with self.assertNumQueries(2):

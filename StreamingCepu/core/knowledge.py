@@ -35,6 +35,35 @@ def load():
 
 
 ENTRIES = load()
+GUIDES = json.loads((DATA / "guides.json").read_text(encoding="utf8"))
+
+
+def guides_for(qid=None):
+    from .models import FilmMetadata
+
+    groups = [g for g in GUIDES if qid is None or qid in g["items"]]
+    if not groups:
+        return []
+    keys = {key for group in groups for key in group["items"]}
+    films = {key: (pk, title, minutes) for key, pk, title, minutes in
+             FilmMetadata.objects.filter(qid__in=keys).values_list(
+                 "qid", "film_id", "film__title", "film__duration")
+             if key in ENTRIES and title == ENTRIES[key]["title"]}
+    if qid and qid not in films:
+        return []
+    result = []
+    for group in groups:
+        items = []
+        for key, reason in group["items"].items():
+            if key not in films:
+                continue
+            pk, title, minutes = films[key]
+            items.append(dict(qid=key, title=title, url=f"/films/{pk}", duration=minutes, reason=reason))
+        if len(items) >= 2:
+            result.append(dict(id=group["id"], title=group["title"], description=group["description"],
+                               items=items, text="\n".join([group["title"], group["description"]] +
+                               [f'{i["title"]} — {i["reason"]}' for i in items])))
+    return result
 
 
 def enrichment(film):
@@ -63,6 +92,9 @@ def documents():
         kind = "Сериал" if meta.kind == "series" else "Фильм"
         text = [f"{kind} «{film.title}» ({film.release_date.year}), {film.duration} мин.",
                 meta.original_title, info.get("synopsis", film.description)]
+        if info:
+            text.extend(g["title"] + " — " + g["items"][meta.qid]
+                        for g in GUIDES if meta.qid in g["items"])
         for label, values in [("Жанры", genres), ("Страны", countries),
                               ("Темы", info.get("tags", [])), ("Атмосфера", info.get("atmosphere", [])),
                               *((roles[k], v) for k, v in people.items())]:

@@ -1,6 +1,6 @@
 import Notice from "../components/Notice";
 import { useState, useEffect } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { api, Film, FilmComment, Review } from "../services/api";
 import { useViewerId } from "../services/session";
 import Navbar from "../components/Navbar";
@@ -106,6 +106,22 @@ function FilmPage({ id }: { id: number }) {
             <MovieReviews reviews={movie.reviews} />
           </div>
         </div>
+        {movie.guides?.map(guide => (
+          <section key={guide.title} className="my-10 text-white">
+            <p className="eyebrow">Что посмотреть дальше</p>
+            <h2 className="text-2xl font-bold mt-2">{guide.title}</h2>
+            <p className="text-gray-400 mt-2 mb-4">{guide.description}</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {guide.items.map(item => (
+                <Link key={item.qid} to={item.url} className="block p-5 bg-gray-900 hover:bg-gray-800">
+                  <span className="text-xs text-gray-400">{item.duration} мин</span>
+                  <strong className="block mt-1">{item.title} →</strong>
+                  <p className="mt-2 text-sm leading-6 text-gray-300">{item.reason}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
         <div className="discussion">
           {commentError && <p role="alert">Не удалось загрузить комментарии.</p>}
           <MovieComments key={viewer ?? "guest"}
