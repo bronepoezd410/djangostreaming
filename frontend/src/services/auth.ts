@@ -1,6 +1,8 @@
 import axios from "axios";
 import { API_ORIGIN, SITE_KEY } from "../config";
 
+import { accessToken, identity, storeAccess, clearSession } from "./session";
+
 const API_URL = `${API_ORIGIN}/api/`;
 const options = { withCredentials: true, timeout: 15000 };
 
@@ -17,17 +19,17 @@ async function authenticate(action: "login" | "register", fields: Record<string,
   try {
     if (!window.grecaptcha || !SITE_KEY) throw new Error("reCAPTCHA недоступна.");
     const token = await new Promise<string>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error("reCAPTCHA timeout")), 15000);
       window.grecaptcha.ready(() => {
-        window.grecaptcha.execute(SITE_KEY, { action }).then(resolve, reject);
+        Promise.resolve().then(() => window.grecaptcha.execute(SITE_KEY, { action }))
+          .then(resolve, reject).finally(() => window.clearTimeout(timer));
       });
     });
     const path = action === "login" ? "token/" : "register/";
     const { data } = await axios.post(API_URL + path, {
       ...fields, recaptcha_token: token, browser_session: true,
     }, options);
-    localStorage.removeItem("refresh");
-    localStorage.setItem("access", data.access);
-    localStorage.setItem("username", fields.username);
+    storeAccess(data.access, fields.username);
     return data;
   } catch (failure) {
     const response = axios.isAxiosError(failure) ? failure.response : undefined;
@@ -44,19 +46,56 @@ export const login = (username: string, password: string) =>
 export const register = (username: string, email: string, password: string, password2: string) =>
   authenticate("register", { username, email, password, password2 });
 
-let pending: Promise<string | null> | undefined;
+let pending: { token: string; request: Promise<string | null> } | undefined;
 
 export function refreshToken(): Promise<string | null> {
-  const previous = localStorage.getItem("access");
+  const previous = accessToken();
   if (!previous) return Promise.resolve(null);
-  if (!pending) {
-    pending = axios.post(API_URL + "token/refresh/", { browser_session: true }, options)
-      .then(({ data }) => {
-        if (previous !== localStorage.getItem("access")) return null;
-        localStorage.setItem("access", data.access);
-        return data.access;
-      })
-      .finally(() => { pending = undefined; });
+  if (pending?.token === previous) return pending.request;
+  const request = axios.post<{ access: string }>(API_URL + "token/refresh/", { browser_session: true }, options)
+    .then(({ data }) => {
+      if (previous !== accessToken()) return null;
+      storeAccess(data.access);
+      return data.access;
+    })
+    .catch(error => {
+      if (previous === accessToken() && axios.isAxiosError(error) && error.response?.status === 401) {
+        clearSession();
+      }
+      throw error;
+    })
+    .finally(() => { if (pending?.token === previous) pending = undefined; });
+  pending = { token: previous, request };
+  return request;
+}
+
+export async function activeToken() {
+  const token = accessToken();
+  if (!token) return null;
+  const viewer = identity(token);
+  if (!viewer) {
+    clearSession();
+    return null;
   }
-  return pending;
+  return viewer.exp * 1000 <= Date.now() + 15000 ? refreshToken() : token;
+}
+
+export async function verifySession() {
+  const token = accessToken();
+  if (!token) return;
+  if (!identity(token)) return clearSession();
+  try {
+    await axios.post(API_URL + "token/verify/", { token }, options);
+  } catch (error) {
+    if (accessToken() === token && axios.isAxiosError(error) && error.response?.status === 401) {
+      await refreshToken();
+    }
+  }
+}
+
+export async function logout() {
+  const refresh = localStorage.getItem("refresh");
+  clearSession();
+  await axios.post(API_URL + "token/logout/", refresh ? { refresh } : { browser_session: true },
+    { withCredentials: true, timeout: 4000 });
 }

@@ -1,16 +1,6 @@
-import { API_ORIGIN } from "../config";
 import React, { useState } from "react";
-import axios from "axios";
-import { jwtDecode } from "jwt-decode";
-
-interface Comment {
-  id: number;
-  username: string;
-  text: string;
-  created_at: string;
-  avatar?: string;
-  user?: number; // Добавляем user для проверки авторства
-}
+import { api, FilmComment as Comment } from "../services/api";
+import { useViewerId } from "../services/session";
 
 interface MovieCommentsProps {
   filmId: number;
@@ -21,76 +11,37 @@ interface MovieCommentsProps {
 const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComments }) => {
   const [newComment, setNewComment] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const token = localStorage.getItem("access");
-  const isAuthenticated = !!token;
+  const currentUserId = useViewerId();
+  const isAuthenticated = currentUserId !== null;
+  const [busy, setBusy] = useState(false);
 
-  // Получаем текущий user_id из токена для проверки авторства
-  const getCurrentUserId = () => {
-    if (!token) return null;
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!newComment.trim() || busy) return;
+    setBusy(true);
+    setError(null);
     try {
-      const decodedToken = jwtDecode(token) as { user_id: number };
-      return decodedToken.user_id;
-    } catch (err) {
-      console.error("Ошибка декодирования токена:");
-      return null;
-    }
-  };
-  const currentUserId = getCurrentUserId();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isAuthenticated) {
-      setError("Войдите, чтобы оставить комментарий.");
-      return;
-    }
-
-    const data = { text: newComment };
-
-    try {
-      const response = await axios.post(
-        `${API_ORIGIN}/api/films/${filmId}/comments/`,
-        data,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      setComments((prevComments) => [response.data, ...prevComments]);
+      const saved = await api.comment(filmId, newComment.trim());
+      setComments(current => [saved, ...current]);
       setNewComment("");
-      setError(null);
-    } catch (err: any) {
-      console.error("Ошибка при добавлении комментария:");
-      if (err.response) {
-        setError(`Не удалось добавить комментарий: ${err.response.data.detail || "Неизвестная ошибка"}`);
-      } else {
-        setError("Не удалось добавить комментарий: ошибка сети");
-      }
+    } catch {
+      setError("Не удалось добавить комментарий.");
+    } finally {
+      setBusy(false);
     }
   };
 
-  const handleDelete = async (commentId: number) => {
-    if (!isAuthenticated) {
-      setError("Войдите, чтобы удалить комментарий.");
-      return;
-    }
-
+  const handleDelete = async (id: number) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
     try {
-      await axios.delete(`${API_ORIGIN}/api/films/${filmId}/comments/${commentId}/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      setComments((prevComments) => prevComments.filter((comment) => comment.id !== commentId));
-      setError(null);
-    } catch (err: any) {
-      console.error("Ошибка при удалении комментария:");
-      if (err.response) {
-        setError(`Не удалось удалить комментарий: ${err.response.data.detail || "Неизвестная ошибка"}`);
-      } else {
-        setError("Не удалось удалить комментарий: ошибка сети");
-      }
+      await api.deleteComment(filmId, id);
+      setComments(current => current.filter(item => item.id !== id));
+    } catch {
+      setError("Не удалось удалить комментарий.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -100,16 +51,17 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
       {isAuthenticated ? (
         <form onSubmit={handleSubmit} className="mb-6">
           <textarea
-            value={newComment}
+            value={newComment} disabled={busy}
             onChange={(e) => setNewComment(e.target.value)}
             className="w-full p-4 border border-gray-600 rounded-xl bg-gray-700 text-white"
             rows={3}
+            aria-label="Текст комментария"
             placeholder="Ваш комментарий..."
             required
           />
           {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
           <button
-            type="submit"
+            type="submit" disabled={busy}
             className="mt-2 py-2 px-4 bg-red-500 text-white rounded-xl hover:bg-red-600"
           >
             Отправить
@@ -145,7 +97,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ filmId, comments, setComm
               </p>
               {currentUserId === comment.user && (
                 <button
-                  onClick={() => handleDelete(comment.id)}
+                  disabled={busy} onClick={() => handleDelete(comment.id)}
                   className="text-sm text-red-400 hover:text-red-600"
                 >
                   Удалить

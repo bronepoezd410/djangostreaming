@@ -1,17 +1,25 @@
-import React from 'react';
-import { Routes, Route } from 'react-router-dom';  // Импортируй только Routes и Route
-import Home from './pages/Home';  // Страница с фильмами
-import MoviePage from './pages/MoviePage';  // Страница фильма
-import ProfilePage from './pages/ProfilePage';  // Страница фильма
+import { lazy, Suspense, useEffect } from "react";
+import { Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import { verifySession } from "./services/auth";
 
-const App = () => {
+const MoviePage = lazy(() => import("./pages/MoviePage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+
+export default function App() {
+  useEffect(() => {
+    // Network failures should not sign the viewer out.
+    verifySession().catch(() => undefined);
+  }, []);
+
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />  {/* Главная страница с фильмами */}
-      <Route path="/films/:id" element={<MoviePage />} />  {/* Страница фильма */}
-      <Route path="/profile" element={<ProfilePage />} />  {/* Страница профиля пользователя */}
-    </Routes>
+    <Suspense fallback={<p role="status" className="text-center text-gray-500">Загрузка...</p>}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/films/:id" element={<MoviePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="*" element={<p role="alert">Страница не найдена</p>} />
+      </Routes>
+    </Suspense>
   );
-};
-
-export default App;
+}

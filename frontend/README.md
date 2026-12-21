@@ -1,46 +1,29 @@
-# Getting Started with Create React App
+# СтримКипу · Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React 19, TypeScript, React Router и Tailwind CSS. Команды запускаются из корня проекта с настроенным окружением Docker Compose.
 
-## Available Scripts
+```sh
+docker compose up -d --build
+docker compose exec -T frontend yarn typecheck
+docker compose exec -T frontend yarn lint
+docker compose exec -T -e CI=true frontend yarn test --watchAll=false --runInBand
+docker compose exec -T -e CI=true -e BUILD_PATH=/tmp/release frontend yarn build
+```
 
-In the project directory, you can run:
+После изменения package.json, yarn.lock или Dockerfile пересоберите образ. Исходники src подключены отдельным томом.
 
-### `yarn start`
+REACT_APP_API_URL задаёт адрес Django, доступный браузеру. REACT_APP_RECAPTCHA_SITE_KEY содержит публичный ключ. Секреты в переменные REACT_APP_* помещать нельзя.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Устройство
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- services/catalog.ts объединяет одновременные запросы каталога.
+- services/api.ts содержит типы ответов и операции с профилем, фильмами, отзывами и комментариями.
+- services/session.ts уведомляет компоненты об изменениях сессии. Права проверяет Django.
+- services/auth.ts управляет входом и обновлением сессии через cookie.
+- MoviePlayer использует HTML video, запрос HEAD и водяной знак. Для проверки требуется доступный в браузере MP4.
 
-### `yarn test`
+## Совместимость
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+При сборке Docker применяется webpack-dev-server.patch для react-scripts 5.0.1. Он переносит обработчики dev-сервера в setupMiddlewares, сохраняя порядок выполнения. Сборка прервётся при несовместимом изменении конфигурации. При обновлении react-scripts пересмотрите патч. При запуске через yarn start вне Docker исходный пакет может выдавать два предупреждения об устаревших обработчиках.
 
-### `yarn build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+При сравнении сборок учитывайте отдельный модуль zxcvbn. Он загружается при вводе пароля в форме регистрации.

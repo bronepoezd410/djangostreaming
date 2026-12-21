@@ -44,7 +44,6 @@ const MovieList = ({ filters }: { filters: Filters }) => {
                 description={movie.description}
                 average_rating={movie.average_rating}
                 duration={movie.duration}
-                onError={() => {}}
               />
             </Link>
           </div>

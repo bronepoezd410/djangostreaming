@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import { login, refreshToken, register } from "./auth";
 
 jest.mock("axios", () => ({ post: jest.fn(), isAxiosError: jest.fn() }));

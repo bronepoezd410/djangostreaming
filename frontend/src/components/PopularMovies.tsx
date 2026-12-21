@@ -7,7 +7,6 @@ import MovieCard from './MovieCard';
 const PopularMovies = () => {
   const [movies, setMovies] = useState<FilmCard[]>([]);
   const movieContainerRef = useRef<HTMLDivElement | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -17,23 +16,43 @@ const PopularMovies = () => {
       if (active) setMovies([]);
     });
 
-    // Автоматическая прокрутка фильмов
-    const startScrolling = () => {
-      if (movieContainerRef.current) {
-        movieContainerRef.current.scrollLeft += 1;
-      }
-    };
-
-    // Интервал для прокрутки
-    intervalRef.current = setInterval(startScrolling, 20); // Скорость прокрутки (меньше - быстрее)
-
-    return () => {
-      active = false;
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current); // Очищаем интервал при размонтировании компонента
-      }
-    };
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const track = movieContainerRef.current;
+    if (!track || !movies.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    let timer: number | undefined;
+    let visible = true;
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+    const sync = () => {
+      stop();
+      if (visible && !document.hidden && track.scrollWidth > track.clientWidth) {
+        timer = window.setInterval(() => {
+          if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 1) stop();
+          else track.scrollLeft += 1;
+        }, 20);
+      }
+    };
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer?.observe(track);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("resize", sync);
+    sync();
+    return () => {
+      stop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, [movies.length]);
 
   if (!movies.length) return null;
 
@@ -60,7 +79,6 @@ const PopularMovies = () => {
                       description={movie.description}
                       average_rating={movie.average_rating}
                       duration={movie.duration}
-                      onError={() => {}}
                       disableHoverEffect={true} 
                     />
                   </Link>

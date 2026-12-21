@@ -1,8 +1,7 @@
-import { API_ORIGIN } from "../config";
-// MoviePage.tsx
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import axios from "axios";
+import { api, Film, FilmComment, Review } from "../services/api";
+import { useViewerId } from "../services/session";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import MoviePoster from "../components/MoviePoster";
@@ -12,96 +11,45 @@ import RatingForm from "../components/RatingForm";
 import MovieReviews from "../components/MovieReviews";
 import MovieComments from "../components/MovieComments";
 
-interface Comment {
-  id: number;
-  username: string;
-  text: string;
-  created_at: string;
-  avatar?: string;
-}
-
-interface Review {
-  id: number;
-  user_id: number;
-  username: string;
-  rating: number;
-  avatar: string | null;
-  comment: string;
-  rated_at: string;
-}
-
-interface Movie {
-  id: number;
-  image: string;
-  title: string;
-  description: string;
-  genres: string[];
-  video_url: string;
-  comments: Comment[];
-  duration: number;
-  reviews: Review[];
-  release_date: string;
-}
-
 const MoviePage = () => {
-  const { id } = useParams<{ id: string }>();
-  const [movie, setMovie] = useState<Movie | null>(null);
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string>("");
+  const { id } = useParams();
+  if (!id || !/^[1-9][0-9]*$/.test(id)) return <p role="alert">Фильм не найден</p>;
+  return <FilmPage key={id} id={Number(id)} />;
+};
+
+function FilmPage({ id }: { id: number }) {
+  const viewer = useViewerId();
+  const [movie, setMovie] = useState<Film | null>(null);
+  const [comments, setComments] = useState<FilmComment[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [commentError, setCommentError] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("access");
-    axios
-      .get(`${API_ORIGIN}/api/films/${id}/`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-      .then((response) => {
-        const movieData = response.data;
-        setMovie({
-          ...movieData,
-          reviews: movieData.reviews.map((review: any) => ({
-            id: review.id,
-            user_id: review.user_id,
-            username: review.username,
-            rating: Number(review.rating),
-            avatar: review.avatar || null,
-            comment: review.comment,
-            rated_at: review.rated_at,
-          })),
-        });
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Ошибка загрузки фильма:");
-        setError("Не удалось загрузить фильм.");
-        setLoading(false);
-      });
-
-    axios
-      .get(`${API_ORIGIN}/api/films/${id}/comments/list/`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-      .then((response) => {
-        setComments(response.data);
-      })
-      .catch((error) => {
-        console.error("Ошибка комментариев:");
-      });
+    const controller = new AbortController();
+    const { signal } = controller;
+    api.film(id, signal).then(result => {
+      if (!signal.aborted) setMovie(result);
+    }).catch(() => { if (!signal.aborted) setFailed(true); });
+    api.comments(id, signal).then(result => {
+      if (!signal.aborted) setComments(current => [
+        ...current.filter(item => !result.some(saved => saved.id === item.id)), ...result,
+      ]);
+    }).catch(() => { if (!signal.aborted) setCommentError(true); });
+    return () => controller.abort();
   }, [id]);
 
-  if (loading) return <p className="text-center text-gray-500">Загрузка...</p>;
-  if (!movie) return <p className="text-center text-gray-500">Фильм не найден</p>;
+  function updateReview(saved: Review) {
+    setMovie(current => {
+      if (!current) return current;
+      const reviews = [saved, ...current.reviews.filter(item => item.id !== saved.id)];
+      const total = reviews.reduce((sum, item) => sum + item.rating, 0);
+      return { ...current, reviews, average_rating: total / reviews.length };
+    });
+  }
 
-  const averageRating =
-    movie.reviews.length > 0
-      ? Number(
-          (
-            movie.reviews.reduce((sum, review) => sum + review.rating, 0) /
-            movie.reviews.length
-          ).toFixed(2)
-        )
-      : null;
+  if (failed) return <p role="alert" className="text-center text-gray-500">Не удалось загрузить фильм.</p>;
+  if (!movie) return <p role="status" className="text-center text-gray-500">Загрузка...</p>;
 
   return (
     <div>
@@ -120,14 +68,15 @@ const MoviePage = () => {
                   genres={movie.genres}
                   duration={movie.duration}
                   releaseDate={movie.release_date}
-                  averageRating={averageRating}
+                  averageRating={movie.average_rating}
                 />
               </div>
             </div>
             {movie.video_url && !error ? (
               <MoviePlayer
+                key={viewer ?? "guest"}
                 videoUrl={movie.video_url}
-                onError={(msg) => setError(msg)}
+                onError={setError}
               />
             ) : (
               <div className="relative w-full max-w-5xl mx-auto mt-10 rounded-xl overflow-hidden shadow-2xl bg-gray-900 p-4 text-center text-red-500">
@@ -136,12 +85,15 @@ const MoviePage = () => {
             )}
           </div>
           <div className="w-full md:w-1/4 space-y-1">
-            <RatingForm filmId={movie.id} />
+            <RatingForm key={viewer ?? "guest"} filmId={movie.id}
+              existingRating={movie.reviews.find(review => review.user_id === viewer) ?? null}
+              onSaved={updateReview} />
             <MovieReviews reviews={movie.reviews} />
           </div>
         </div>
         <div className="mt-8">
-          <MovieComments
+          {commentError && <p role="alert">Не удалось загрузить комментарии.</p>}
+          <MovieComments key={viewer ?? "guest"}
             filmId={movie.id}
             comments={comments}
             setComments={setComments}

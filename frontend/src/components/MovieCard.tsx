@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { API_ORIGIN } from "../config";
 import { FaStar } from "react-icons/fa";
 
 interface MovieCardProps {
@@ -8,7 +9,6 @@ interface MovieCardProps {
   description: string;
   average_rating: number | null;
   duration: number;
-  onError: () => void;
   disableHoverEffect?: boolean;
 }
 
@@ -19,7 +19,6 @@ const MovieCard: React.FC<MovieCardProps> = ({
   description,
   average_rating,
   duration,
-  onError,
   disableHoverEffect = false,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -45,7 +44,12 @@ const MovieCard: React.FC<MovieCardProps> = ({
         className={`w-full h-full object-cover transition-opacity duration-300 ${
           disableHoverEffect ? "" : "group-hover:opacity-60"
         }`}
-        onError={onError}
+        loading="lazy"
+        decoding="async"
+        onError={({ currentTarget }) => {
+          const fallback = `${API_ORIGIN}/media/films/blank_film.jpg`;
+          if (currentTarget.src !== fallback) currentTarget.src = fallback;
+        }}
       />
       <div>
         {!disableHoverEffect && (
@@ -81,4 +85,4 @@ const MovieCard: React.FC<MovieCardProps> = ({
   );
 };
 
-export default MovieCard;
+export default React.memo(MovieCard);

@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import axios from "axios";
 import App from "./App";
@@ -13,8 +13,8 @@ test("guest can open login and receives a clear message without captcha configur
   }));
   render(<MemoryRouter><App /></MemoryRouter>);
   fireEvent.click(screen.getByRole("button", { name: "Войти" }));
-  const password = screen.getByPlaceholderText("Пароль");
-  const form = password.closest("form")!;
+  const password = await screen.findByPlaceholderText("Пароль");
+  const form = screen.getByRole("dialog");
   fireEvent.change(screen.getByPlaceholderText("Имя пользователя"), { target: { value: "viewer" } });
   fireEvent.change(password, { target: { value: "test-password" } });
   fireEvent.click(within(form).getByRole("button", { name: "Войти" }));
@@ -43,6 +43,6 @@ test("catalog shares its first request, loads more and resets filters", async ()
   fireEvent.click(screen.getByText("Применить фильтры"));
   expect(await screen.findByText("Фильмы не найдены")).toBeInTheDocument();
   fireEvent.click(screen.getByTitle("Очистить фильтры"));
-  await waitFor(() => expect(screen.getByText(/Показать ещё/)).toBeInTheDocument());
+  expect(await screen.findByText(/Показать ещё/)).toBeInTheDocument();
   expect(mockGet.mock.calls[mockGet.mock.calls.length - 1][1].params.duration__lte).toBeUndefined();
 });

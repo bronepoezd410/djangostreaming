@@ -2,7 +2,7 @@ import { API_ORIGIN } from "../config";
 import React from "react";
 
 interface MoviePosterProps {
-  image: string;
+  image: string | null;
   title: string;
 }
 

@@ -1,0 +1,20 @@
+--- node_modules/react-scripts/config/webpackDevServer.config.js
++++ node_modules/react-scripts/config/webpackDevServer.config.js
+@@ -112 +112 @@
+-    onBeforeSetupMiddleware(devServer) {
++    setupMiddlewares(middlewares, devServer) {
+@@ -121,4 +121,3 @@
+       }
+-    },
+-    onAfterSetupMiddleware(devServer) {
++
+       // Redirect to `PUBLIC_URL` or `homepage` from `package.json` if url not match
+@@ -125 +124 @@
+-      devServer.app.use(redirectServedPath(paths.publicUrlOrPath));
++      middlewares.push(redirectServedPath(paths.publicUrlOrPath));
+@@ -132,3 +131,4 @@
+-      devServer.app.use(noopServiceWorkerMiddleware(paths.publicUrlOrPath));
++      middlewares.push(noopServiceWorkerMiddleware(paths.publicUrlOrPath));
++      return middlewares;
+     },
+   };

@@ -1,5 +1,4 @@
 import React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';  // импортируем Router
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import PopularMovies from '../components/PopularMovies';

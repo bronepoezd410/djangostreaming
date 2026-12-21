@@ -1,3 +1,4 @@
+import { timeout } from "./api";
 import axios from "axios";
 import { API_ORIGIN } from "../config";
 
@@ -40,7 +41,7 @@ export function loadFilms(filters: Filters = initialFilters, page = 1): Promise<
   const key = JSON.stringify(params);
   const existing = pending.get(key);
   if (existing) return existing;
-  const request = axios.get<FilmPage>(`${API_ORIGIN}/api/films/`, { params })
+  const request = axios.get<FilmPage>(`${API_ORIGIN}/api/films/`, { params, timeout })
     .then(({ data }) => data)
     .finally(() => pending.delete(key));
   pending.set(key, request);

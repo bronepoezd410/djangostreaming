@@ -1,15 +1,7 @@
-import React, { useState } from "react";
-import { jwtDecode } from "jwt-decode";
-
-interface Review {
-  id: number;
-  user_id: number;
-  username: string;
-  rating: number;
-  avatar: string | null;
-  comment: string;
-  rated_at: string;
-}
+import React, { useMemo, useState } from "react";
+import { Review } from "../services/api";
+import { useViewerId } from "../services/session";
+import { API_ORIGIN } from "../config";
 
 interface MovieReviewsProps {
   reviews: Review[];
@@ -19,21 +11,11 @@ const MovieReviews: React.FC<MovieReviewsProps> = ({ reviews }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const reviewsPerPage = 5;
 
-  const token = localStorage.getItem("access");
-  const decodedToken = token ? (jwtDecode(token) as { user_id: number }) : null;
-  const currentUserId = decodedToken?.user_id;
-
-  // Отделяем отзыв текущего пользователя
-  const userReview = reviews.find((review) => review.user_id === currentUserId);
-  const otherReviews = reviews.filter((review) => review.user_id !== currentUserId);
-
-  // Сортируем остальные отзывы по дате
-  const sortedOtherReviews = [...otherReviews].sort(
-    (a, b) => new Date(b.rated_at).getTime() - new Date(a.rated_at).getTime()
-  );
-
-  // Собираем итоговый список: сначала отзыв пользователя (если есть), потом остальные
-  const sortedReviews = userReview ? [userReview, ...sortedOtherReviews] : sortedOtherReviews;
+  const currentUserId = useViewerId();
+  const sortedReviews = useMemo(() => [...reviews].sort((a, b) =>
+    Number(b.user_id === currentUserId) - Number(a.user_id === currentUserId)
+      || Date.parse(b.rated_at) - Date.parse(a.rated_at)
+  ), [reviews, currentUserId]);
 
   const indexOfLastReview = currentPage * reviewsPerPage;
   const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
@@ -63,7 +45,7 @@ const MovieReviews: React.FC<MovieReviewsProps> = ({ reviews }) => {
               {/* Аватар и имя */}
               <div className="flex items-center mb-2">
                 <img
-                  src={review.avatar || "/default-avatar.png"}
+                  src={review.avatar || `${API_ORIGIN}/media/avatars/default.png`}
                   alt="Аватар"
                   className="w-10 h-10 rounded-full object-cover border-2 border-gray-600 mr-3"
                 />

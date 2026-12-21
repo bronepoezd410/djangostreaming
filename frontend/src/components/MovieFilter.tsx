@@ -1,38 +1,27 @@
-import { API_ORIGIN } from "../config";
+import { api } from "../services/api";
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { Filters, initialFilters } from "../services/catalog";
 
 interface FilterProps {
-  onFilterChange: (filters: {
-    genre: string[];
-    duration: number;
-    search: string;
-  }) => void;
+  onFilterChange: (filters: Filters) => void;
 }
 
 const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [duration, setDuration] = useState<number>(300);
+  const [duration, setDuration] = useState<number>(initialFilters.duration);
   const [search, setSearch] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    axios
-      .get(`${API_ORIGIN}/api/genres/`)
-      .then((response) => {
-        if (Array.isArray(response.data)) {
-          setGenres(response.data);
-        } else {
-          console.error("API вернул не массив:", response.data);
-          setGenres([]);
-          setError("Ошибка загрузки жанров: неверный формат данных");
-        }
-      })
-      .catch((error) => {
-        console.error("Ошибка при получении жанров:");
-        setError("Не удалось загрузить жанры");
-      });
+    const controller = new AbortController();
+    api.genres(controller.signal).then(data => {
+      if (!Array.isArray(data)) throw new Error("Invalid genres");
+      if (!controller.signal.aborted) setGenres(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError("Не удалось загрузить жанры");
+    });
+    return () => controller.abort();
   }, []);
 
   const handleGenreChange = (genre: string) => {
@@ -47,9 +36,9 @@ const MovieFilter: React.FC<FilterProps> = ({ onFilterChange }) => {
 
   const handleClearFilters = () => {
     setSelectedGenres([]);
-    setDuration(300);
+    setDuration(initialFilters.duration);
     setSearch("");
-    onFilterChange({ genre: [], duration: 300, search: "" });
+    onFilterChange(initialFilters);
   };
 
   return (

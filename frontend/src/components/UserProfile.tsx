@@ -1,26 +1,11 @@
 import { API_ORIGIN } from "../config";
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { api, Profile, ProfileFields } from "../services/api";
+import { accessToken, storeAccess } from "../services/session";
 
-interface UserProfile {
-  username: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  date_joined: string;
-  is_active: boolean;
-  last_login: string;
-  avatar: string | null;
-}
-
-interface UserProfileFormData {
-  username: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-}
-
+type Field = keyof ProfileFields;
+const fields: Field[] = ["username", "first_name", "last_name", "email"];
 const fieldLabels: { [key: string]: string } = {
   username: "Логин",
   first_name: "Имя",
@@ -29,96 +14,61 @@ const fieldLabels: { [key: string]: string } = {
 };
 
 const UserProfile: React.FC = () => {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [isEditingField, setIsEditingField] = useState<string | null>(null);
-  const [formData, setFormData] = useState<UserProfileFormData>({
-    username: "",
-    first_name: "",
-    last_name: "",
-    email: "",
-  });
-  const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<Profile | null>(null);
+  const [isEditingField, setIsEditingField] = useState<Field | null>(null);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("access");
-
-    if (!token) {
-      setError("Пользователь не аутентифицирован");
-      return;
-    }
-
-    axios
-      .get(`${API_ORIGIN}/api/profile/`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((response) => {
-        setUser(response.data);
-        setFormData(response.data);
-      })
-      .catch(() => setError("Произошла ошибка при загрузке данных."));
+    const controller = new AbortController();
+    api.profile(controller.signal).then(result => {
+      if (!controller.signal.aborted) setUser(result);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError("Не удалось загрузить профиль.");
+    });
+    return () => controller.abort();
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
   const handleSubmit = async () => {
-    const token = localStorage.getItem("access");
-    if (!token) return setError("Пользователь не аутентифицирован");
-
+    if (!isEditingField || busy) return;
+    setError("");
+    setBusy(true);
+    const previous = accessToken();
     try {
-      await axios.put(`${API_ORIGIN}/api/profile/`, formData, {
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      });
-
-      setUser((prevUser) => (prevUser ? { ...prevUser, ...formData } : null));
+      const updated = await api.updateProfile({ [isEditingField]: draft.trim() });
+      setUser(updated);
       setIsEditingField(null);
+      if (previous && previous === accessToken()) storeAccess(previous, updated.username);
     } catch {
-      setError("Ошибка при обновлении профиля.");
+      setError("Не удалось сохранить изменения. Проверьте данные.");
+    } finally {
+      setBusy(false);
     }
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      handleAvatarUpload(file);
-    }
-  };
-
-  const handleAvatarUpload = async (file: File) => {
-    const token = localStorage.getItem("access");
-    if (!token) return setError("Пользователь не аутентифицирован");
-
-    const formData = new FormData();
-    formData.append("avatar", file);
-
+  const updateAvatar = async (file?: File) => {
+    if (busy) return;
+    if (file && file.size > 5 * 1024 * 1024) return setError("Выберите изображение до 5 МБ.");
+    setError("");
+    setBusy(true);
     try {
-      const response = await axios.put(`${API_ORIGIN}/api/profile/avatar/`, formData, {
-        headers: { "Content-Type": "multipart/form-data", Authorization: `Bearer ${token}` },
-      });
-
-      setUser((prevUser) => (prevUser ? { ...prevUser, avatar: response.data.avatar } : null));
+      const { avatar } = await api.avatar(file);
+      setUser(current => current && { ...current, avatar });
     } catch {
-      setError("Ошибка при загрузке аватара.");
+      setError("Не удалось обновить аватар.");
+    } finally {
+      setBusy(false);
     }
   };
 
-  const handleAvatarDelete = async () => {
-    const token = localStorage.getItem("access");
-    if (!token) return setError("Пользователь не аутентифицирован");
-
-    try {
-      const result = await axios.delete(`${API_ORIGIN}/api/profile/avatar/`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setUser((prevUser) => (prevUser ? { ...prevUser, avatar: result.data.avatar } : null));
-    } catch {
-      setError("Ошибка при удалении аватара.");
-    }
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) updateAvatar(file);
   };
 
-  if (!user) return <div className="text-center text-xl text-white">Загрузка...</div>;
+  if (!user) return <div role="status" className="text-center text-xl text-white">{error || "Загрузка..."}</div>;
 
   return (
     <div className="w-full p-6 bg-gray-800 rounded-xl shadow-md">
@@ -129,30 +79,31 @@ const UserProfile: React.FC = () => {
 
       <div className="flex flex-col items-center mb-8">
         <img
-          src={user.avatar ? `${API_ORIGIN}${user.avatar}` : "avatar-placeholder.png"}
+          src={user.avatar ? `${API_ORIGIN}${user.avatar}` : `${API_ORIGIN}/media/avatars/default.png`}
           alt="Аватарка"
           className="rounded-full w-32 h-32 object-cover border-4 border-red-500 shadow-lg"
         />
         <input
           type="file"
-          accept="image/*"
+          disabled={busy} accept="image/png,image/jpeg,image/gif,image/webp"
           onChange={handleAvatarChange}
           className="hidden"
           id="avatar-upload"
         />
         <div className="flex space-x-4 mt-4">
           <label htmlFor="avatar-upload" className="cursor-pointer">
-            <PencilIcon className="w-8 h-8 text-white hover:text-red-500 transition-transform transform hover:scale-110" />
+            <PencilIcon aria-label="Загрузить аватар" className="w-8 h-8 text-white hover:text-red-500 transition-transform transform hover:scale-110" />
           </label>
-          <TrashIcon
+          <button type="button" aria-label="Удалить аватар" disabled={busy} onClick={() => updateAvatar()}>
+            <TrashIcon
             className="w-8 h-8 text-white hover:text-red-500 cursor-pointer transition-transform transform hover:scale-110"
-            onClick={handleAvatarDelete}
-          />
+            />
+          </button>
         </div>
       </div>
 
       <div className="space-y-6">
-        {["username", "first_name", "last_name", "email"].map((field) => (
+        {fields.map((field) => (
           <div key={field} className="flex justify-between items-center">
             <p className="text-lg text-white font-semibold">
               {fieldLabels[field]}:
@@ -160,26 +111,27 @@ const UserProfile: React.FC = () => {
                 <input
                   type="text"
                   name={field}
-                  value={formData[field as keyof UserProfileFormData]}
-                  onChange={handleChange}
+                  value={draft} disabled={busy} aria-label={fieldLabels[field]}
+                  onChange={event => setDraft(event.target.value)}
                   className="mt-1 p-3 w-72 border border-gray-600 rounded-xl bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-red-500 shadow-md"
                 />
               ) : (
-                <span className="ml-2 text-gray-300">{user[field as keyof UserProfile]}</span>
+                <span className="ml-2 text-gray-300">{user[field]}</span>
               )}
             </p>
             {isEditingField === field ? (
               <button
-                onClick={handleSubmit}
+                onClick={handleSubmit} disabled={busy}
                 className="px-4 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold rounded-xl shadow-lg hover:from-red-600 hover:to-orange-600 transition duration-300"
               >
                 Сохранить
               </button>
             ) : (
-              <PencilIcon
-                className="w-6 h-6 text-white cursor-pointer hover:text-red-500 transition-transform transform hover:scale-110"
-                onClick={() => setIsEditingField(field)}
-              />
+              <button type="button" disabled={busy} aria-label={`Изменить: ${fieldLabels[field]}`}
+                onClick={() => { if (!busy) { setDraft(user[field]); setIsEditingField(field); } }}
+              >
+                <PencilIcon className="w-6 h-6 text-white cursor-pointer hover:text-red-500 transition-transform transform hover:scale-110" />
+              </button>
             )}
           </div>
         ))}

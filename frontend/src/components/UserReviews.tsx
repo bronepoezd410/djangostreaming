@@ -1,90 +1,46 @@
 import { API_ORIGIN } from "../config";
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { jwtDecode } from "jwt-decode";
 import { HiTrash } from "react-icons/hi";
+import { api, Review } from "../services/api";
 
-interface Review {
-  id: number;
-  film_id: number;
-  film_title: string;
-  film_poster: string;
-  rating: number;
-  comment: string;
-  rated_at?: string; // Добавим дату, если сервер её возвращает
-}
-
-const UserReviews: React.FC = () => {
+const UserReviews = ({ userId }: { userId: number }) => {
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
   const reviewsPerPage = 5;
 
   useEffect(() => {
-    const token = localStorage.getItem("access");
-    if (!token) {
-      setError("Пользователь не аутентифицирован");
-      return;
-    }
-
-    try {
-      const decodedToken = jwtDecode(token) as { user_id: number };
-      const userId = decodedToken.user_id;
-
-      axios
-        .get(`${API_ORIGIN}/api/user/${userId}/reviews/`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        .then((response) => {
-          setReviews(response.data);
-        })
-        .catch((error) => {
-          console.error("Ошибка при загрузке отзывов:");
-          setError("Ошибка при загрузке отзывов.");
-        });
-    } catch (error) {
-      console.error("Ошибка при декодировании токена:");
-      setError("Ошибка при декодировании токена.");
-    }
-  }, []);
+    const controller = new AbortController();
+    api.reviews(userId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setReviews(result);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError("Ошибка при загрузке отзывов.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [userId]);
 
   const handleDelete = async (reviewId: number, filmId: number) => {
-
-    if (!window.confirm("Вы уверены, что хотите удалить этот отзыв?")) {
-      return;
-    }
-
-    const token = localStorage.getItem("access");
-    if (!token) {
-      console.error("Токен не найден.");
-      return;
-    }
-
+    if (!window.confirm("Вы уверены, что хотите удалить этот отзыв?")) return;
     try {
-      await axios.delete(`${API_ORIGIN}/films/${filmId}/ratings/${reviewId}/delete/`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setReviews((prevReviews) => prevReviews.filter((review) => review.id !== reviewId));
-    } catch (error) {
-      console.error("Ошибка при удалении отзыва:");
+      await api.deleteReview(filmId, reviewId);
+      setReviews(items => items.filter(item => item.id !== reviewId));
+      setError("");
+    } catch {
       setError("Ошибка при удалении отзыва.");
     }
   };
 
-  // Пагинация
-  const sortedReviews = [...reviews].sort(
-    (a, b) => new Date(b.rated_at || "").getTime() - new Date(a.rated_at || "").getTime()
-  );
-  const indexOfLastReview = currentPage * reviewsPerPage;
-  const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
-  const currentReviews = sortedReviews.slice(indexOfFirstReview, indexOfLastReview);
-  const totalPages = Math.ceil(sortedReviews.length / reviewsPerPage);
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
+  const sortedReviews = useMemo(() => [...reviews].sort(
+    (a, b) => Date.parse(b.rated_at) - Date.parse(a.rated_at)
+  ), [reviews]);
+  const totalPages = Math.ceil(reviews.length / reviewsPerPage);
+  const currentPage = Math.min(page, totalPages || 1);
+  const currentReviews = sortedReviews.slice((currentPage - 1) * reviewsPerPage, currentPage * reviewsPerPage);
+  const handlePageChange = setPage;
 
   return (
     <div className="w-full p-6 bg-gray-800 rounded-xl shadow-md flex flex-col h-full">
@@ -94,9 +50,9 @@ const UserReviews: React.FC = () => {
 
       {error && <p className="text-red-400 text-center mb-4">{error}</p>}
 
-      {reviews.length === 0 ? (
+      {loading ? <p role="status">Загрузка...</p> : reviews.length === 0 ? (
         <p className="text-center text-gray-400 flex-grow flex items-center justify-center">
-          Вы пока не оставили ни одного отзыва.
+          {!error && "Вы пока не оставили ни одного отзыва."}
         </p>
       ) : (
         <div className="space-y-4 flex-grow">
@@ -112,7 +68,7 @@ const UserReviews: React.FC = () => {
               {/* Постер и информация */}
               <div className="flex items-center mb-2">
                 <img
-                  src={review.film_poster}
+                  src={review.film_poster || `${API_ORIGIN}/media/films/blank_film.jpg`}
                   alt={review.film_title}
                   className="w-16 h-20 object-cover rounded-xl border-2 border-red-500 mr-3 shadow-md"
                 />

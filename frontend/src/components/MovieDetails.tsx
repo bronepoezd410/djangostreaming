@@ -9,7 +9,7 @@ interface Genre {
 interface MovieDetailsProps {
   title: string;
   description: string;
-  genres: Genre[] | string[];
+  genres: Genre[];
   duration: number;
   releaseDate: string;
   averageRating?: number | null;
@@ -23,13 +23,7 @@ const MovieDetails: React.FC<MovieDetailsProps> = ({
   releaseDate,
   averageRating,
 }) => {
-  // Получаем уникальные названия жанров
-  const genreNames = Array.isArray(genres) && genres.length > 0
-    ? (typeof genres[0] === "object"
-        ? (genres as Genre[]).map(g => g.name)
-        : (genres as string[])
-      ).filter((genre, index, self) => self.indexOf(genre) === index) // Убираем дубли через filter
-    : ["Неизвестный жанр"];
+  const genreNames = genres.length ? Array.from(new Set(genres.map(item => item.name))) : ["Неизвестный жанр"];
 
   // Форматируем рейтинг: 2 знака после запятой, если число, иначе "N/A"
   const formattedRating =
@@ -65,7 +59,7 @@ const MovieDetails: React.FC<MovieDetailsProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-gray-400 text-sm font-medium">Дата выхода:</span>
-          <span className="text-white text-sm">{new Date(releaseDate).toLocaleDateString()}</span>
+          <span className="text-white text-sm">{new Date(releaseDate).toLocaleDateString("ru-RU", { timeZone: "UTC" })}</span>
         </div>
       </div>
 
