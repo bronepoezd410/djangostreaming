@@ -19,8 +19,8 @@ class ImportTests(TestCase):
         self.assertEqual(Film.objects.count(), 50)
         call_command("import_catalog", apply=True)
         self.assertEqual(list(Film.objects.order_by("pk").values()[:50]), old)
-        self.assertEqual(Film.objects.count(), 150)
-        self.assertEqual(FilmMetadata.objects.count(), 150)
+        self.assertEqual(Film.objects.count(), 500)
+        self.assertEqual(FilmMetadata.objects.count(), 500)
         self.assertEqual(FilmMetadata.objects.get(film_id=46).kind, "series")
         self.assertFalse(Film.objects.filter(genres=None).exists())
         self.assertFalse(FilmMetadata.objects.filter(countries=None).exists())
@@ -29,6 +29,14 @@ class ImportTests(TestCase):
         counts = [m.objects.count() for m in models]
         call_command("import_catalog", apply=True)
         self.assertEqual([m.objects.count() for m in models], counts)
+
+    def test_upgrade(self):
+        call_command("import_catalog", apply=True, base_only=True)
+        old = list(Film.objects.order_by("pk").values())
+        self.assertEqual(len(old), 150)
+        call_command("import_catalog", apply=True)
+        self.assertEqual(list(Film.objects.order_by("pk").values()[:150]), old)
+        self.assertEqual(Film.objects.count(), 500)
 
     def test_conflict(self):
         Film.objects.filter(pk=4).update(title="Другой фильм")

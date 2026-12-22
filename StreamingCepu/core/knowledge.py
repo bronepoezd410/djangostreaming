@@ -31,11 +31,16 @@ def load():
                             synopsis=synopsis, atmosphere=mood, tags=tags)
     if original or expansion:
         raise ValueError("Unmatched editorial data")
+    for row in json.loads((DATA / "catalog_v2.json").read_text(encoding="utf8")):
+        entries[row["qid"]] = dict(title=row["title"], base=row["description"],
+                                   year=row["release_date"][:4], synopsis=row["description"],
+                                   tags=row["tags"], atmosphere=row["atmosphere"])
     return entries
 
 
 ENTRIES = load()
-GUIDES = json.loads((DATA / "guides.json").read_text(encoding="utf8"))
+GUIDES = [group for name in ("guides.json", "guides_v2.json")
+          for group in json.loads((DATA / name).read_text(encoding="utf8"))]
 
 
 def guides_for(qid=None):

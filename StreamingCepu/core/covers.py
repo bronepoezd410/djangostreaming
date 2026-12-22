@@ -24,6 +24,14 @@ def artwork(qid, item):
     space = set(item["tags"]) & {"космос", "наука", "искусственный интеллект", "киберпанк"}
     city = set(item["tags"]) & {"Москва", "мафия", "Париж", "расследование", "Берлин", "джаз"}
     scene = "orbit" if space else "city" if city else rng.choice(["city", "mountain", "sea", "forest"])
+    if set(item["tags"]) & {"океан", "море", "пираты", "остров", "цунами"}:
+        scene = "sea"
+    elif set(item["tags"]) & {"джунгли", "лес", "духи", "феи"}:
+        scene = "forest"
+    elif set(item["tags"]) & {"горы", "Шотландия", "драконы", "альпинизм"}:
+        scene = "mountain"
+    elif set(item["tags"]) & {"Готэм", "Нью-Йорк", "шпионаж", "Лондон", "супергерои"}:
+        scene = "city"
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720">',
              f'<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#{dark}"/>'
              f'<stop offset="1" stop-color="#{mid}"/></linearGradient></defs>',

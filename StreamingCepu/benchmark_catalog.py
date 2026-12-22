@@ -65,8 +65,8 @@ def benchmark():
     previous = set()
     for size in (50, 150, 1000, 5000):
         if size == 150:
-            call_command("import_catalog", apply=True)
-            call_command("import_catalog", apply=True)
+            call_command("import_catalog", apply=True, base_only=True)
+            call_command("import_catalog", apply=True, base_only=True)
         if size > 150:
             Film.objects.bulk_create([
                 Film(title=("Интерстеллар" if i % 50 == 0 else "Фильм") + f" {i}",

@@ -19,16 +19,21 @@ def ensure_entities(model, names):
 
 
 class Command(BaseCommand):
-    help = "Check catalog v1. Use --apply to add missing records atomically."
+    help = "Check the catalog. Use --apply to add missing records atomically."
 
     def add_arguments(self, parser):
         parser.add_argument("--apply", action="store_true")
+        parser.add_argument("--base-only", action="store_true", help="Original 150 for benchmarks")
 
     @transaction.atomic
     def handle(self, *args, apply=False, **options):
         start = perf_counter()
         rows = json.loads(SOURCE.read_text(encoding="utf8"))
-        if len(rows) != 150 or len({r["qid"] for r in rows}) != 150:
+        expected = 150
+        if not options["base_only"]:
+            rows.extend(json.loads(SOURCE.with_name("catalog_v2.json").read_text(encoding="utf8")))
+            expected = 500
+        if len(rows) != expected or len({r["qid"] for r in rows}) != expected:
             raise CommandError("Incomplete or duplicate QIDs")
         films = Film.objects.order_by("pk")
         if apply:

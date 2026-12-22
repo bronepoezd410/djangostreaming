@@ -18,14 +18,14 @@ class KnowledgeTests(TestCase):
     def test_public_corpora(self):
         with self.assertNumQueries(5):
             films = list(documents())
-        self.assertEqual(len({x["id"] for x in films}), 150)
+        self.assertEqual(len({x["id"] for x in films}), 500)
         for row in films:
             self.assertEqual(len(set(row["tags"])), 3)
             self.assertEqual(len(set(row["atmosphere"])), 2)
             self.assertGreater(len(row["synopsis"]), 100)
             self.assertNotIn("video", row)
             self.assertNotIn("reviews", row)
-        for corpus, size in (("films", 150), ("help", 22), ("guides", 32)):
+        for corpus, size in (("films", 500), ("help", 22), ("guides", 82)):
             output = StringIO()
             call_command("export_knowledge", corpus, stdout=output)
             rows = [json.loads(line) for line in output.getvalue().splitlines()]
@@ -36,8 +36,8 @@ class KnowledgeTests(TestCase):
         with self.assertNumQueries(1):
             guides = guides_for()
         items = [i for g in guides for i in g["items"]]
-        self.assertEqual(len(items), 155)
-        self.assertEqual(len({i["qid"] for i in items}), 150)
+        self.assertEqual(len(items), 505)
+        self.assertEqual(len({i["qid"] for i in items}), 500)
         detail = self.client.get("/api/films/4/").json()
         links = [i["url"] for g in detail["guides"] for i in g["items"]]
         self.assertNotIn("/films/4", links)
@@ -49,7 +49,7 @@ class KnowledgeTests(TestCase):
         with self.assertNumQueries(2):
             films = self.client.get("/api/films/?compact=1").json()
         covers = [x["image"] for x in films if "/api/covers/" in x["image"]]
-        self.assertEqual(len(set(covers)), 100)
+        self.assertEqual(len(set(covers)), 450)
         for url in covers:
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
