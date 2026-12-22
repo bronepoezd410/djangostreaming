@@ -80,6 +80,13 @@ def start(args, restoring=False):
         compose("exec", "-T", "backend", "python", "manage.py", "import_catalog", "--apply")
         pending.unlink()
     compose("exec", "-T", "backend", "python", "manage.py", "migrate", "--check")
+    model = ROOT / "StreamingCepu/.semantic/e5"
+    if all((model / name).is_file() for name in ("model_quantized.onnx", "tokenizer.json")):
+        try:
+            compose("up", "-d", "--build", "--wait", "rag")
+            compose("exec", "-T", "backend", "python", "manage.py", "sync_rag")
+        except subprocess.CalledProcessError:
+            print("RAG unavailable. Catalog and playback remain available.", file=sys.stderr)
     url = "http://localhost:" + config("FRONTEND_PORT")
     opener = build_opener(ProxyHandler({}))
     for _ in range(90):

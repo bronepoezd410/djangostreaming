@@ -1,5 +1,7 @@
 # StreamKipu
 
+[Как запустить и проверить RAG](docs/rag.md)
+
 Django, React и MySQL. Для разработки нужны Git, Docker Desktop с Linux-контейнерами и Python 3.11+. Все команды выполняются в корне проекта.
 
 ## Поиск по смыслу
