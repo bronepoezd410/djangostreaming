@@ -74,6 +74,20 @@ test("a shared search restores filters, Enter applies and Escape clears only the
   });
 });
 
+test("semantic mode is shared in the URL and reports local fallback", async () => {
+  const get = axios.get as jest.Mock;
+  get.mockImplementation((url: string) => Promise.resolve({
+    data: url.endsWith("/genres/") ? [] : { count: 0, results: [], next: null, fallback: true },
+  }));
+  render(<MemoryRouter initialEntries={["/?mode=hybrid&q=робот"]}><App /></MemoryRouter>);
+  expect(await screen.findByLabelText("Искать по смыслу и названию")).toBeChecked();
+  expect(await screen.findByText(/недоступен. Ищем по названию/)).toBeInTheDocument();
+  expect(get.mock.calls.some(([, options]) => options?.params?.mode === "hybrid")).toBe(true);
+  fireEvent.click(screen.getByTitle("Очистить фильтры"));
+  expect(await screen.findByText("Фильмы не найдены")).toBeInTheDocument();
+  expect(screen.getByLabelText("Поиск по названию")).toHaveValue("");
+});
+
 test("dialog returns keyboard focus to login and restores scrolling", async () => {
   render(<MemoryRouter><App /></MemoryRouter>);
   const trigger = screen.getByRole("button", { name: "Войти" });

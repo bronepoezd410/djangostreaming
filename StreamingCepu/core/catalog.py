@@ -2,7 +2,7 @@
 from django.core.paginator import Paginator
 from django.db import connection
 from django.utils.functional import cached_property
-from django.db.models import Avg, Count, Exists, F, OuterRef, Prefetch, Subquery
+from django.db.models import Avg, Case, When, Count, Exists, F, OuterRef, Prefetch, Subquery
 from rest_framework import serializers
 from rest_framework.pagination import PageNumberPagination
 
@@ -22,6 +22,12 @@ class FilmPagination(PageNumberPagination):
     page_size_query_param = "page_size"
     max_page_size = 100
 
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        if getattr(self.page.paginator.object_list, "search_fallback", False):
+            response.data["fallback"] = True
+        return response
+
     def get_page_size(self, request):
         if "page" not in request.query_params and "page_size" not in request.query_params:
             return None  # Existing clients expect an array.
@@ -29,6 +35,7 @@ class FilmPagination(PageNumberPagination):
 
 
 class FilmQuery(serializers.Serializer):
+    mode = serializers.ChoiceField(choices=["title", "semantic", "hybrid"], required=False)
     duration = serializers.IntegerField(min_value=0, max_value=2147483647, required=False)
     duration__lte = serializers.IntegerField(min_value=0, max_value=2147483647, required=False)
     search = serializers.CharField(max_length=255, required=False, allow_blank=True)
@@ -67,8 +74,10 @@ def catalog_queryset(params, *, compact=False, detail=False):
     for field in ("duration", "duration__lte"):
         if field in params:
             films = films.filter(**{field: params[field]})
-    for term in params.get("search", "").split():
-        films = films.filter(title__icontains=term)
+    query = params.get("search", "").strip()
+    mode = params.get("mode", "title")
+    ranked_ids = None
+    fallback = False
     for genre in params.get("genres", []):
         links = FilmGenre.objects.filter(film_id=OuterRef("pk"))
         if genre.isdecimal():
@@ -77,6 +86,25 @@ def catalog_queryset(params, *, compact=False, detail=False):
             links = links.filter(genre__name=genre)
         films = films.filter(Exists(links))
 
+    if query and mode != "title":
+        from .semantic import rank
+        try:
+            keys = rank(query)
+        except (OSError, ImportError, ValueError, RuntimeError):
+            fallback = True
+            mode = "title"
+        else:
+            allowed = dict(films.values_list("metadata__qid", "pk"))
+            ranked_ids = [allowed[k] for k in keys if k in allowed]
+    if query and mode != "semantic":
+        matches = films
+        for term in query.split():
+            matches = matches.filter(title__icontains=term)
+        if ranked_ids is None:
+            films = matches
+        else:
+            exact = matches.order_by(Case(When(title__iexact=query, then=0), default=1), "pk")
+            ranked_ids = list(dict.fromkeys([*exact.values_list("pk", flat=True)[:20], *ranked_ids]))
     # Group only the rating keys, never descriptions, media paths or genre joins.
     scores = (Rating.objects.filter(film_id=OuterRef("pk")).order_by()
               .values("film_id").annotate(mean=Avg("rating")).values("mean"))
@@ -91,7 +119,17 @@ def catalog_queryset(params, *, compact=False, detail=False):
     else:
         reviews = film_reviews(Rating.objects.all())
         films = films.prefetch_related(Prefetch("rating_set", queryset=reviews, to_attr="catalog_reviews"))
-    sort = params.get("ordering", "id")
+    if ranked_ids is not None:
+        top = ranked_ids[:20]
+        if not top:
+            return films.none()
+        return films.filter(pk__in=top).order_by(Case(*[When(pk=pk, then=i) for i, pk in enumerate(top)]))
+    result = order_films(films, params.get("ordering", "id"))
+    result.search_fallback = fallback
+    return result
+
+
+def order_films(films, sort):
     if sort == "-popularity":
         if connection.features.allows_group_by_selected_pks:
             # Genre filters use EXISTS, so each rating contributes exactly once.

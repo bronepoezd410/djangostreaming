@@ -13,12 +13,14 @@ export interface FilmCard {
 }
 
 export interface Filters {
+  smart?: boolean;
   genre: string[];
   duration: number;
   search: string;
 }
 
 interface FilmPage {
+  fallback?: boolean;
   count: number;
   next: string | null;
   results: FilmCard[];
@@ -31,6 +33,7 @@ const pending = new Map<string, Promise<FilmPage>>();
 export function loadFilms(filters: Filters = initialFilters, page = 1): Promise<FilmPage> {
   const params = {
     compact: 1,
+    mode: filters.smart && filters.search.trim() ? "hybrid" : undefined,
     page,
     page_size: 20,
     ordering: "-popularity",

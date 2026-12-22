@@ -71,3 +71,4 @@ StreamKipu-users.csv
 *.skbackup
 *.skbackup.partial
 .catalog-cache/
+StreamingCepu/.semantic/

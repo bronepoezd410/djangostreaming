@@ -27,6 +27,7 @@ const MovieList = ({ filters, entry }: { filters: Filters; entry: string }) => {
   const [total, setTotal] = useState(0);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [fallback, setFallback] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -34,8 +35,9 @@ const MovieList = ({ filters, entry }: { filters: Filters; entry: string }) => {
     let active = true;
     setLoading(true);
     setFailed(false);
-    loadFilms(filters, page).then(({ count, next, results }) => {
+    loadFilms(filters, page).then(({ count, next, results, fallback }) => {
       if (!active) return;
+      setFallback(Boolean(fallback));
       loaded.current = page;
       setTotal(count);
       setMore(Boolean(next));
@@ -64,6 +66,11 @@ const MovieList = ({ filters, entry }: { filters: Filters; entry: string }) => {
 
   return (
     <div>
+      {filters.smart && filters.search && !loading && !failed && (
+        <p role="status" className="mb-4 text-sm text-gray-400">
+          {fallback ? "Поиск по смыслу недоступен. Ищем по названию." : "До 20 ближайших совпадений по названию и смыслу"}
+        </p>
+      )}
       <div className="tiles">
         {movies.map(movie => <Link key={movie.id} to={`/films/${movie.id}`}><MovieCard {...movie} /></Link>)}
       </div>

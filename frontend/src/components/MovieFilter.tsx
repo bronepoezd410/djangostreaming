@@ -11,12 +11,14 @@ const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>(filters.genre);
   const [duration, setDuration] = useState(filters.duration);
+  const [smart, setSmart] = useState(Boolean(filters.smart));
   const [search, setSearch] = useState(filters.search);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedGenres(filters.genre);
     setDuration(filters.duration);
+    setSmart(Boolean(filters.smart));
     setSearch(filters.search);
   }, [filters]);
 
@@ -48,11 +50,12 @@ const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
 
   const handleFilterChange = () => {
     if (menu.current) menu.current.open = false;
-    onFilterChange({ genre: selectedGenres, duration, search });
+    onFilterChange({ genre: selectedGenres, duration, search, smart });
   };
 
   const handleClearFilters = () => {
     if (menu.current) menu.current.open = false;
+    setSmart(false);
     setSelectedGenres([]);
     setDuration(initialFilters.duration);
     setSearch("");
@@ -60,7 +63,12 @@ const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
   };
 
   return <div className="filter">
-    <input id="search" type="search" aria-label="Поиск по названию" placeholder="Поиск по названию"
+    <label className="flex items-center gap-2 text-sm" style={{ gridColumn: "1 / -1" }}>
+      <input type="checkbox" checked={smart} onChange={event => setSmart(event.target.checked)} />
+      Искать по смыслу и названию
+    </label>
+    <input id="search" type="search" aria-label={smart ? "Поиск по смыслу" : "Поиск по названию"}
+      placeholder={smart ? "Например, робот ищет друга" : "Поиск по названию"}
       maxLength={200} value={search} onChange={e => setSearch(e.target.value)}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing) return;

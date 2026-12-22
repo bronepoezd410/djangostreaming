@@ -2,6 +2,10 @@
 
 Django, React и MySQL. Для разработки нужны Git, Docker Desktop с Linux-контейнерами и Python 3.11+. Все команды выполняются в корне проекта.
 
+## Поиск по смыслу
+
+После запуска стенда выполните `python tools/download_search.py`, затем `docker compose exec -T backend python manage.py index_films`. На главной отметьте «Искать по смыслу и названию». При обновлении каталога повторите индексацию. [Сравнение моделей и инструкция](docs/semantic-search.md).
+
 ## Запуск
 
 В новом клоне для чистой демоверсии выполните `python stream.py start`. Скрипт создаст настройки, базу, каталог, тестовые аккаунты с паролями в локальном StreamKipu-users.csv, отзывы и видео. Сайт доступен по адресу [localhost](http://localhost:3000). Остановка с сохранением данных — `python stream.py stop`.
