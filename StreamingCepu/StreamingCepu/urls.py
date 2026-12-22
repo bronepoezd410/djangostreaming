@@ -4,6 +4,7 @@ from django.conf import settings
 from core.playback import public_image, stream_video
 from core.covers import cover
 from core.rag import ContextView
+from core.recommendations import Recommendations
 from rest_framework_simplejwt.views import TokenVerifyView
 from core.sessions import LogoutView, RefreshView
 from rest_framework.routers import DefaultRouter
@@ -24,6 +25,7 @@ router.register(r'watch-history', WatchHistoryViewSet)
 
 
 urlpatterns = [
+    path('api/rag/recommendations/', Recommendations.as_view(), name='recommendations'),
     path('api/rag/context/', ContextView.as_view(), name='rag-context'),
     path("api/covers/<str:qid>.svg", cover, name="catalog-cover"),
     path('admin/', admin.site.urls),

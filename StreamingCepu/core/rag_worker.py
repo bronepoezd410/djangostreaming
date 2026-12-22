@@ -55,7 +55,7 @@ def application(environ, start_response):
         corpus, docs = data["corpus"], data["documents"]
         query, limit = data["query"], data["limit"]
         if not (corpus in CORPORA and isinstance(query, str) and len(query) <= 255
-                and type(limit) is int and 1 <= limit <= 10
+                and type(limit) is int and 1 <= limit <= (5000 if corpus == 'films' else 10)
                 and isinstance(docs, dict) and len(docs) <= 5000
                 and all(len(k) <= 80 and isinstance(v, str) and len(v) <= 8192 for k, v in docs.items())):
             raise ValueError

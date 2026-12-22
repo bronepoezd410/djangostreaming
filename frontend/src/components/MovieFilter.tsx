@@ -1,3 +1,5 @@
+import Recommendations from "./Recommendations";
+import { useViewerId } from "../services/session";
 import { api } from "../services/api";
 import React, { useState, useEffect } from "react";
 import { Filters, initialFilters } from "../services/catalog";
@@ -8,6 +10,8 @@ interface FilterProps {
 }
 
 const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
+  const [reset, setReset] = useState(0);
+  const viewer = useViewerId();
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>(filters.genre);
   const [duration, setDuration] = useState(filters.duration);
@@ -55,6 +59,7 @@ const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
 
   const handleClearFilters = () => {
     if (menu.current) menu.current.open = false;
+    setReset(value => value + 1);
     setSmart(false);
     setSelectedGenres([]);
     setDuration(initialFilters.duration);
@@ -95,6 +100,8 @@ const MovieFilter: React.FC<FilterProps> = ({ filters, onFilterChange }) => {
     </label>
     <button className="primary" onClick={handleFilterChange}>Применить фильтры</button>
     <button className="secondary" title="Очистить фильтры" onClick={handleClearFilters}>Сбросить</button>
+    {viewer !== null && <Recommendations key={viewer + '-' + reset} owner={viewer}
+      query={search.trim()} genres={selectedGenres} minutes={duration} />}
   </div>;
 };
 

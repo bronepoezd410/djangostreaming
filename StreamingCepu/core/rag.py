@@ -38,8 +38,7 @@ def index_text(corpus, row):
     return row["text"]
 
 
-def context(corpus, query="", limit=5):
-    rows = {r["id"]: r for r in corpus_rows(corpus)}
+def retrieve_rows(corpus, rows, query, limit):
     public = {key: index_text(corpus, row)[:8192]
               for key, row in rows.items()}
     try:
@@ -59,6 +58,12 @@ def context(corpus, query="", limit=5):
     except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
         raise RetrievalUnavailable from exc
 
+    return hits, data["updated"]
+
+
+def context(corpus, query="", limit=5):
+    rows = {r["id"]: r for r in corpus_rows(corpus)}
+    hits, updated = retrieve_rows(corpus, rows, query, limit)
     sources = []
     remaining = 6000
     for key in hits:
@@ -69,7 +74,7 @@ def context(corpus, query="", limit=5):
         remaining -= len(text)
         urls = [item["url"] for item in row["items"]] if corpus == "guides" else [row["url"]]
         sources.append({"id": key, "text": text, "urls": urls})
-    return {"corpus": corpus, "sources": sources, "indexed": len(rows), "updated": data["updated"]}
+    return {"corpus": corpus, "sources": sources, "indexed": len(rows), "updated": updated}
 
 
 class ContextInput(serializers.Serializer):
