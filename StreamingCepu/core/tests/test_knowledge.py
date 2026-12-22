@@ -25,7 +25,7 @@ class KnowledgeTests(TestCase):
             self.assertGreater(len(row["synopsis"]), 100)
             self.assertNotIn("video", row)
             self.assertNotIn("reviews", row)
-        for corpus, size in (("films", 500), ("help", 22), ("guides", 82)):
+        for corpus, size in (("films", 500), ("help", 27), ("guides", 82)):
             output = StringIO()
             call_command("export_knowledge", corpus, stdout=output)
             rows = [json.loads(line) for line in output.getvalue().splitlines()]

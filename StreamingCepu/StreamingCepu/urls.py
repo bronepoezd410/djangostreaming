@@ -3,6 +3,7 @@ from django.urls import path, include
 from django.conf import settings
 from core.playback import public_image, stream_video
 from core.covers import cover
+from core.assistant import SiteAssistant
 from core.rag import ContextView
 from core.recommendations import Recommendations
 from rest_framework_simplejwt.views import TokenVerifyView
@@ -26,6 +27,7 @@ router.register(r'watch-history', WatchHistoryViewSet)
 
 urlpatterns = [
     path('api/rag/recommendations/', Recommendations.as_view(), name='recommendations'),
+    path('api/rag/assistant/', SiteAssistant.as_view(), name='site-assistant'),
     path('api/rag/context/', ContextView.as_view(), name='rag-context'),
     path("api/covers/<str:qid>.svg", cover, name="catalog-cover"),
     path('admin/', admin.site.urls),

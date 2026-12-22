@@ -67,7 +67,7 @@ class RagTests(APITestCase):
     def test_live_sources_only(self, post):
         self.client.force_authenticate(self.user)
         post.return_value.status_code = 200
-        post.return_value.json.return_value = dict(hits=["resume"], updated=0, indexed=22)
+        post.return_value.json.return_value = dict(hits=["resume"], updated=0, indexed=27)
         result = self.send()
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.data["sources"][0]["urls"], ["/profile"])

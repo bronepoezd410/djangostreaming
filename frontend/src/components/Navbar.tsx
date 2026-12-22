@@ -30,6 +30,7 @@ const Navbar = () => {
           <Link to="/" aria-current={home && !hash ? "page" : undefined} onClick={() => window.scrollTo(0, 0)}>Главная</Link>
           <Link to="/#popular" aria-current={home && hash === "#popular" ? "location" : undefined}>Популярное</Link>
           <Link to="/#catalog" aria-current={home && hash === "#catalog" ? "location" : undefined}>Каталог</Link>
+          <Link to="/help" aria-current={pathname === "/help" ? "page" : undefined}>Помощь</Link>
         </div>
         <div className="account">
           <Link to="/#search" aria-label="Найти фильм"><MagnifyingGlassIcon /></Link>

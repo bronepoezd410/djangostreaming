@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import { verifySession } from "./services/auth";
 
 const MoviePage = lazy(() => import("./pages/MoviePage"));
+const HelpPage = lazy(() => import("./pages/HelpPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/films/:id" element={<MoviePage />} />
+        <Route path="/help" element={<HelpPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="*" element={<Notice title="Страница не найдена" />} />
       </Routes>
